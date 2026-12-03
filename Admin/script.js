@@ -1,355 +1,249 @@
-const CATALOG_KEY = "threadedStoriesCatalog";
+// ORDERS DATA (still local until we connect orders table next)
+const ORDERS_KEY = "threadedStoriesOrders";
 
-const SEED_ORDERS = [
-  {
-    id: "ORD-9841",
-    customer: "Tanvir Ahmed (Dhaka)",
-    kit: "Bangladesh 26/27 Home (M)",
-    print: "HAMZA #8",
-    total: 1240,
-    status: "Custom Printing"
-  },
-  {
-    id: "ORD-9840",
-    customer: "Md. Rafiul (Narayanganj)",
-    kit: "Real Madrid 26/27 Home (L)",
-    print: "MBAPPE #9",
-    total: 1310,
-    status: "Pending"
-  },
-  {
-    id: "ORD-9839",
-    customer: "Sabbir Hossain (Ctg)",
-    kit: "AC Milan 2007 Retro Bwin (XL)",
-    print: "KAKA #22",
-    total: 1360,
-    status: "Shipped"
-  },
-  {
-    id: "ORD-9838",
-    customer: "Farhan Sadik (Uttara)",
-    kit: "Barcelona Full Sleeve (M)",
-    print: "Standard Blank",
-    total: 1290,
-    status: "Delivered"
-  },
-  {
-    id: "ORD-9837",
-    customer: "Nafis Fuad (Sylhet)",
-    kit: "Brazil 26/27 Seleção Home (L)",
-    print: "VINICIUS #7",
-    total: 1360,
-    status: "Delivered"
-  }
+let seedOrders = [
+    {
+        id: "ORD-9841",
+        customer: "Tanvir Ahmed (Dhaka)",
+        kit: "Bangladesh 26/27 Home (M)",
+        print: "HAMZA #8",
+        total: 1240,
+        status: "Custom Printing"
+    },
+    {
+        id: "ORD-9840",
+        customer: "Md. Rafiul (Narayanganj)",
+        kit: "Real Madrid 26/27 Home (L)",
+        print: "MBAPPE #9",
+        total: 1310,
+        status: "Pending"
+    },
+    {
+        id: "ORD-9839",
+        customer: "Sabbir Hossain (Ctg)",
+        kit: "AC Milan 2007 Retro Bwin (XL)",
+        print: "KAKA #22",
+        total: 1360,
+        status: "Shipped"
+    },
+    {
+        id: "ORD-9838",
+        customer: "Farhan Sadik (Uttara)",
+        kit: "Barcelona Full Sleeve (M)",
+        print: "Standard Blank",
+        total: 1290,
+        status: "Delivered"
+    },
+    {
+        id: "ORD-9837",
+        customer: "Nafis Fuad (Sylhet)",
+        kit: "Brazil 26/27 Seleção Home (L)",
+        print: "VINICIUS #7",
+        total: 1360,
+        status: "Delivered"
+    }
 ];
 
-const CUSTOMER_REVIEWS = [
-  {
-    author: "Tanvir Ahmed",
-    kit: "AC Milan 2006/07 Retro Bwin",
-    quote: "Alhamdulillah jersey quality 100/100! The Thai Player Edition breathable mesh feels official.",
-    featured: true
-  },
-  {
-    author: "Mahmudul Hasan",
-    kit: "Bangladesh 26/27 Home Kit",
-    quote: "Ordered Size L with HAMZA #8 custom font. Print quality is super sharp!",
-    featured: false
-  }
-];
+let statusCycle = ["Pending", "Custom Printing", "Shipped", "Delivered"];
+let savedOrders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+let orders = savedOrders.concat(seedOrders);
 
-const VIP_PROFILES = [
-  {
-    name: "Tanvir Ahmed",
-    phone: "01711-234567",
-    area: "Dhanmondi, Dhaka",
-    fit: "Size M (Player Fit)",
-    ordersCount: 9,
-    totalSpent: 11450
-  },
-  {
-    name: "Sabbir Hossain",
-    phone: "01912-345678",
-    area: "Agrabad, Chattogram",
-    fit: "Size XL (Retro Fit)",
-    ordersCount: 6,
-    totalSpent: 7890
-  }
-];
 
-const STATUS_CYCLE = ["Pending", "Custom Printing", "Shipped", "Delivered"];
-let orders = [...SEED_ORDERS];
-let uploadedJerseyDataUrl = "";
-
+// HELPER
 function formatBDT(num) {
-  return "\u09F3" + num.toLocaleString("en-IN");
+    return "৳" + num.toLocaleString("en-IN");
 }
 
-function getCatalog() {
-  return JSON.parse(localStorage.getItem(CATALOG_KEY)) || [];
+
+// SIDEBAR NAVIGATION
+let navButtons = document.querySelectorAll(".nav-btn");
+let modules = document.querySelectorAll(".module");
+
+for (let i = 0; i < navButtons.length; i++) {
+    navButtons[i].addEventListener("click", function () {
+        for (let j = 0; j < navButtons.length; j++) {
+            navButtons[j].classList.remove("active");
+        }
+        for (let k = 0; k < modules.length; k++) {
+            modules[k].classList.remove("show");
+        }
+
+        this.classList.add("active");
+        let targetId = this.getAttribute("data-module");
+        document.getElementById(targetId).classList.add("show");
+    });
 }
 
-function saveCatalog(catalog) {
-  localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
-}
 
-// Sidebar Module Navigation
-const menuButtons = document.querySelectorAll(".menu-btn");
-const moduleViews = document.querySelectorAll(".module-view");
-
-for (let i = 0; i < menuButtons.length; i++) {
-  menuButtons[i].addEventListener("click", function () {
-    for (let j = 0; j < menuButtons.length; j++) {
-      menuButtons[j].classList.remove("active");
-    }
-    for (let k = 0; k < moduleViews.length; k++) {
-      moduleViews[k].classList.remove("active");
-    }
-
-    this.classList.add("active");
-    const targetId = this.getAttribute("data-module");
-    document.getElementById(targetId).classList.add("active");
-  });
-}
-
-// Module 03: Image Upload Preview inside Table
-document.getElementById("adminKitImg").addEventListener("change", function () {
-  const file = this.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    uploadedJerseyDataUrl = e.target.result;
-    const previewImg = document.getElementById("adminKitPreview");
-    previewImg.src = uploadedJerseyDataUrl;
-    previewImg.style.display = "block";
-    document.getElementById("adminUploadPlaceholder").style.display = "none";
-  };
-  reader.readAsDataURL(file);
-});
-
-// Module 03: Table Form Submit -> Saves Team name, Kit, Quantity per Size, Price, Caption, Tag, Jersey Image
-document.getElementById("addJerseyForm").addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  const teamName = document.getElementById("adminKitName").value.trim();
-  const kitType = document.getElementById("adminKitType").value;
-  const price = Number(document.getElementById("adminKitPrice").value);
-  const caption = document.getElementById("adminKitCaption").value.trim();
-  const tag = document.getElementById("adminKitTag").value;
-  const msgEl = document.getElementById("adminKitMsg");
-
-  const sizeMap = {
-    S: Math.max(0, Number(document.getElementById("qtySizeS").value) || 0),
-    M: Math.max(0, Number(document.getElementById("qtySizeM").value) || 0),
-    L: Math.max(0, Number(document.getElementById("qtySizeL").value) || 0),
-    XL: Math.max(0, Number(document.getElementById("qtySizeXL").value) || 0),
-    XXL: Math.max(0, Number(document.getElementById("qtySizeXXL").value) || 0)
-  };
-
-  const totalUnits = sizeMap.S + sizeMap.M + sizeMap.L + sizeMap.XL + sizeMap.XXL;
-
-  if (!teamName || totalUnits < 1 || price < 100 || !uploadedJerseyDataUrl) {
-    msgEl.style.color = "#ff3333";
-    msgEl.innerHTML = "Please fill in Team name, at least 1 size quantity, Price, and Jersey Image.";
-    return;
-  }
-
-  const catalog = getCatalog();
-  catalog.unshift({
-    id: "kit-" + Date.now(),
-    name: teamName,
-    kit: kitType,
-    price: price,
-    caption: caption,
-    tag: tag,
-    image: uploadedJerseyDataUrl,
-    sizes: sizeMap
-  });
-
-  try {
-    saveCatalog(catalog);
-  } catch (err) {
-    msgEl.style.color = "#ff3333";
-    msgEl.innerHTML = "Image file is too large for browser storage. Use a compressed WebP/JPG under 300KB.";
-    return;
-  }
-
-  // Reset form & preview
-  document.getElementById("addJerseyForm").reset();
-  uploadedJerseyDataUrl = "";
-  document.getElementById("adminKitPreview").style.display = "none";
-  document.getElementById("adminUploadPlaceholder").style.display = "inline";
-
-  msgEl.style.color = "#c6ff00";
-  msgEl.innerHTML = teamName + " (" + kitType + " \u2022 " + totalUnits + " pcs) published to Dashboard!";
-  renderStock();
-});
-
-// Render Module 03: Live Warehouse Stock synced with Dashboard
-function renderStock() {
-  const listEl = document.getElementById("warehouseStockList");
-  const catalog = getCatalog();
-  listEl.innerHTML = "";
-
-  if (catalog.length === 0) {
-    listEl.innerHTML = `<p style="color:#888888; font-size:13px;">No jerseys published yet. Use the table above to add your first jersey to the Dashboard.</p>`;
-    return;
-  }
-
-  for (let i = 0; i < catalog.length; i++) {
-    const item = catalog[i];
-    let totalPcs = 0;
-    let chipsHtml = "";
-
-    const sizeKeys = ["S", "M", "L", "XL", "XXL"];
-    for (let s = 0; s < sizeKeys.length; s++) {
-      const sz = sizeKeys[s];
-      const count = item.sizes[sz] || 0;
-      totalPcs += count;
-
-      let chipClass = "chip-ok";
-      let tag = "";
-      if (count === 0) {
-        chipClass = "chip-out";
-        tag = " OUT";
-      } else if (count <= 4) {
-        chipClass = "chip-low";
-        tag = " LOW";
-      }
-
-      chipsHtml += `<span class="size-box-badge ${chipClass}">Size ${sz}: ${count}${tag}</span>`;
-    }
-
-    const row = document.createElement("div");
-    row.className = "stock-row";
-    row.innerHTML = `
-      <div>
-        <div class="stock-title">
-          ${item.name}
-          ${item.kit ? `<span class="kit-pill-badge">${item.kit}</span>` : ""}
-          &mdash; ${formatBDT(item.price)} <span>&bull; ${totalPcs} pcs (${item.tag})</span>
-        </div>
-        ${item.caption ? `<div class="stock-caption">${item.caption}</div>` : ""}
-      </div>
-      <div class="stock-right-group">
-        <div class="size-chips">${chipsHtml}</div>
-        <button type="button" class="restock-btn" onclick="restockLowSizes(${i})">+10</button>
-        <button type="button" class="remove-kit-btn" onclick="removeJersey(${i})">REMOVE</button>
-      </div>
-    `;
-    listEl.appendChild(row);
-  }
-}
-
-window.restockLowSizes = function (index) {
-  const catalog = getCatalog();
-  const sizes = catalog[index].sizes;
-  const keys = Object.keys(sizes);
-  for (let i = 0; i < keys.length; i++) {
-    if (sizes[keys[i]] <= 4) {
-      sizes[keys[i]] += 10;
-    }
-  }
-  saveCatalog(catalog);
-  renderStock();
-};
-
-window.removeJersey = function (index) {
-  const catalog = getCatalog();
-  catalog.splice(index, 1);
-  saveCatalog(catalog);
-  renderStock();
-};
-
-// Render Module 02: Orders Queue
+// RENDER ORDERS TABLE
 function renderOrders() {
-  const listEl = document.getElementById("ordersQueueList");
-  listEl.innerHTML = "";
+    let body = document.getElementById("ordersBody");
+    body.innerHTML = "";
 
-  document.getElementById("sidebarOrderCount").innerHTML = orders.length;
+    document.getElementById("orderCount").textContent = orders.length;
 
-  for (let i = 0; i < orders.length; i++) {
-    const ord = orders[i];
-    let statusClass = "status-pending";
-    if (ord.status === "Custom Printing") statusClass = "status-printing";
-    if (ord.status === "Shipped") statusClass = "status-shipped";
-    if (ord.status === "Delivered") statusClass = "status-delivered";
+    for (let i = 0; i < orders.length; i++) {
+        let ord = orders[i];
+        let badgeClass = "pending";
+        if (ord.status === "Custom Printing") {
+            badgeClass = "printing";
+        }
+        if (ord.status === "Shipped") {
+            badgeClass = "shipped";
+        }
+        if (ord.status === "Delivered") {
+            badgeClass = "done";
+        }
 
-    const row = document.createElement("div");
-    row.className = "queue-row";
-    row.innerHTML = `
-      <span class="ord-id">${ord.id}</span>
-      <span>${ord.customer}</span>
-      <span>${ord.kit}</span>
-      <span>${ord.print}</span>
-      <strong>${formatBDT(ord.total)}</strong>
-      <button type="button" class="status-pill ${statusClass}" onclick="cycleOrderStatus(${i})">
-        ${ord.status}
-      </button>
-    `;
-    listEl.appendChild(row);
-  }
+        let tr = document.createElement("tr");
+        tr.innerHTML =
+            '<td class="ord-id">' + ord.id + '</td>' +
+            '<td>' + ord.customer + '</td>' +
+            '<td>' + ord.kit + '</td>' +
+            '<td>' + ord.print + '</td>' +
+            '<td>' + formatBDT(ord.total) + '</td>' +
+            '<td><button type="button" class="badge ' + badgeClass + '" onclick="cycleStatus(' + i + ')">' + ord.status + '</button></td>';
+        body.appendChild(tr);
+    }
 }
 
-window.cycleOrderStatus = function (index) {
-  const current = orders[index].status;
-  const nextIdx = (STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length;
-  orders[index].status = STATUS_CYCLE[nextIdx];
-  renderOrders();
-};
-
-// Render Module 04: Customer Reviews
-function renderReviews() {
-  const listEl = document.getElementById("reviewsModList");
-  listEl.innerHTML = "";
-
-  for (let i = 0; i < CUSTOMER_REVIEWS.length; i++) {
-    const rev = CUSTOMER_REVIEWS[i];
-    const card = document.createElement("div");
-    card.className = "review-card";
-    card.innerHTML = `
-      <div class="review-head">
-        <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-        ${rev.author} &mdash; ${rev.kit}
-        <span class="verified-tag">[&#10003; Verified Buyer]</span>
-      </div>
-      <p class="review-quote">"${rev.quote}"</p>
-      <button type="button" class="feature-toggle-btn ${rev.featured ? "featured" : ""}" onclick="toggleFeaturedReview(${i})">
-        ${rev.featured ? "&#9733; Featured on Home" : "+ Feature on Home"}
-      </button>
-    `;
-    listEl.appendChild(card);
-  }
+function cycleStatus(index) {
+    let current = orders[index].status;
+    let nextIndex = (statusCycle.indexOf(current) + 1) % statusCycle.length;
+    orders[index].status = statusCycle[nextIndex];
+    renderOrders();
 }
 
-window.toggleFeaturedReview = function (index) {
-  CUSTOMER_REVIEWS[index].featured = !CUSTOMER_REVIEWS[index].featured;
-  renderReviews();
-};
 
-// Render Module 05: VIP Collector Profiles
-function renderProfiles() {
-  const gridEl = document.getElementById("vipProfilesGrid");
-  gridEl.innerHTML = "";
+// JERSEY IMAGE PREVIEW
+document.getElementById("kitImg").addEventListener("change", function () {
+    let file = this.files[0];
+    let preview = document.getElementById("kitPreview");
 
-  for (let i = 0; i < VIP_PROFILES.length; i++) {
-    const user = VIP_PROFILES[i];
-    const card = document.createElement("div");
-    card.className = "ts-panel profile-card";
-    card.innerHTML = `
-      <h3>${user.name} <span class="vip-tag">[VIP Collector]</span></h3>
-      <p class="profile-contact">${user.phone} &bull; ${user.area}</p>
-      <p class="profile-stats">
-        Preferred Fit: ${user.fit} &bull; ${user.ordersCount} Orders (${formatBDT(user.totalSpent)})
-      </p>
-    `;
-    gridEl.appendChild(card);
-  }
+    if (!file) {
+        preview.style.display = "none";
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+});
+
+
+// ADD NEW JERSEY TO DATABASE
+document.getElementById("addJerseyForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    let name = document.getElementById("kitName").value.trim();
+    let kit = document.getElementById("kitType").value;
+    let price = Number(document.getElementById("kitPrice").value);
+    let caption = document.getElementById("kitCaption").value.trim();
+    let tag = document.getElementById("kitTag").value;
+    let imgFile = document.getElementById("kitImg").files[0];
+    let errEl = document.getElementById("formErr");
+    let msgEl = document.getElementById("formMsg");
+
+    let s = Math.max(0, Number(document.getElementById("qtyS").value) || 0);
+    let m = Math.max(0, Number(document.getElementById("qtyM").value) || 0);
+    let l = Math.max(0, Number(document.getElementById("qtyL").value) || 0);
+    let xl = Math.max(0, Number(document.getElementById("qtyXL").value) || 0);
+    let xxl = Math.max(0, Number(document.getElementById("qtyXXL").value) || 0);
+    let totalUnits = s + m + l + xl + xxl;
+
+    errEl.textContent = "";
+    msgEl.textContent = "";
+
+    if (!name || totalUnits < 1 || price < 100 || !imgFile) {
+        errEl.textContent = "Enter team name, at least 1 size quantity, price (100+), and jersey image.";
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("name", name);
+    formData.append("kit", kit);
+    formData.append("qtyS", s);
+    formData.append("qtyM", m);
+    formData.append("qtyL", l);
+    formData.append("qtyXL", xl);
+    formData.append("qtyXXL", xxl);
+    formData.append("price", price);
+    formData.append("caption", caption);
+    formData.append("tag", tag);
+    formData.append("image", imgFile);
+
+    let res = await fetch("../add_jersey.php", { method: "POST", body: formData });
+    let result = await res.json();
+
+    if (!result.ok) {
+        errEl.textContent = result.error || "Could not save jersey.";
+        return;
+    }
+
+    this.reset();
+    document.getElementById("kitPreview").style.display = "none";
+    msgEl.textContent = name + " (" + kit + " • " + totalUnits + " pcs) saved to database!";
+    renderStock();
+});
+
+
+// RENDER CURRENT STOCK FROM DATABASE
+async function renderStock() {
+    let stockEl = document.getElementById("stockList");
+    let res = await fetch("../get_jerseys.php");
+    let catalog = await res.json();
+
+    stockEl.innerHTML = "";
+
+    if (catalog.length === 0) {
+        stockEl.innerHTML = '<p style="color:#888; font-size:13px;">No jerseys published yet. Use the form to add stock.</p>';
+        return;
+    }
+
+    for (let i = 0; i < catalog.length; i++) {
+        let item = catalog[i];
+        let total = 0;
+        let sizeText = [];
+        let keys = ["S", "M", "L", "XL", "XXL"];
+
+        for (let s = 0; s < keys.length; s++) {
+            let sz = keys[s];
+            let qty = item.sizes[sz] || 0;
+            total += qty;
+            if (qty <= 4) {
+                sizeText.push('<span class="low">' + sz + ":" + qty + "</span>");
+            } else {
+                sizeText.push(sz + ":" + qty);
+            }
+        }
+
+        let row = document.createElement("div");
+        row.className = "stock-row";
+        row.innerHTML =
+            '<div class="name">' +
+                item.name + ' (' + item.kit + ') &mdash; ' + formatBDT(item.price) +
+                '<small>' + total + ' pcs &bull; ' + sizeText.join(" | ") + '</small>' +
+            '</div>' +
+            '<button type="button" onclick="restockItem(' + item.id + ')">+10</button>' +
+            '<button type="button" class="del-btn" onclick="removeItem(' + item.id + ')">Remove</button>';
+        stockEl.appendChild(row);
+    }
 }
 
-// Initialize all 5 modules
+async function restockItem(id) {
+    let data = new FormData();
+    data.append("id", id);
+    await fetch("../restock_jersey.php", { method: "POST", body: data });
+    renderStock();
+}
+
+async function removeItem(id) {
+    let data = new FormData();
+    data.append("id", id);
+    await fetch("../delete_jersey.php", { method: "POST", body: data });
+    renderStock();
+}
+
+
+// INITIALIZE
 renderOrders();
 renderStock();
-renderReviews();
-renderProfiles();

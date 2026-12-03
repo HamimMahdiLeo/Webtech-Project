@@ -1,276 +1,265 @@
-const CATALOG_KEY = "threadedStoriesCatalog";
-const STORAGE_KEY = "threadedStoriesBag";
+// STORAGE KEY FOR BAG
+const BAG_KEY = "threadedStoriesBag";
 
-let bag = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-let currentModalPrice = 0;
-let currentModalTitle = "";
-let currentModalEdition = "";
-let currentModalImage = "";
 
-// Sync header Bag total & count
-function updateCartUI() {
-  let totalQty = 0;
-  let totalCost = 0;
+// STATE
+let bag = JSON.parse(localStorage.getItem(BAG_KEY)) || [];
+let currentItem = null;
 
-  for (let i = 0; i < bag.length; i++) {
-    totalQty += bag[i].qty;
-    totalCost += (bag[i].price + (bag[i].hasPrint ? 250 : 0)) * bag[i].qty;
-  }
 
-  document.getElementById("cartTotal").innerHTML = totalCost.toLocaleString("en-IN");
-  document.getElementById("cartCount").innerHTML = totalQty;
+// CART COUNTER
+function updateCart() {
+    let qty = 0;
+    let total = 0;
+
+    for (let i = 0; i < bag.length; i++) {
+        qty += bag[i].qty;
+        total += (bag[i].price + (bag[i].hasPrint ? 250 : 0)) * bag[i].qty;
+    }
+
+    document.getElementById("cartTotal").textContent = total.toLocaleString("en-IN");
+    document.getElementById("cartCount").textContent = qty;
 }
 
-// Render jerseys added from Admin
-function renderCatalog() {
-  const catalog = document.getElementById("catalog");
-  const emptyState = document.getElementById("emptyState");
-  const products = JSON.parse(localStorage.getItem(CATALOG_KEY)) || [];
 
-  const oldCards = catalog.querySelectorAll(".product-card");
-  for (let i = 0; i < oldCards.length; i++) {
-    oldCards[i].remove();
-  }
+// RENDER CATALOG FROM DATABASE
+async function renderCatalog() {
+    let catalog = document.getElementById("catalog");
+    let empty = document.getElementById("emptyState");
 
-  document.getElementById("itemCount").innerHTML = products.length + " items";
+    let res = await fetch("../get_jerseys.php");
+    let products = await res.json();
 
-  if (products.length === 0) {
-    emptyState.querySelector("h3").innerHTML = "No jerseys available yet";
-    emptyState.querySelector("p").innerHTML = "New season drops will appear here once added by the admin.";
-    emptyState.style.display = "block";
-    return;
-  }
+    let oldCards = catalog.querySelectorAll(".product-card");
+    for (let i = 0; i < oldCards.length; i++) {
+        oldCards[i].remove();
+    }
 
-  emptyState.style.display = "none";
+    document.getElementById("itemCount").textContent = products.length + " items";
 
-  for (let i = 0; i < products.length; i++) {
-    const item = products[i];
-    const displayTitle = item.kit ? item.name + " (" + item.kit + ")" : item.name;
-    const card = document.createElement("div");
-    card.className = "product-card";
-    card.innerHTML = `
-      <div class="product-image">
-        <img src="${item.image}" alt="${displayTitle}" class="image-p">
-        <span class="preview-badge">QUICK PREVIEW</span>
-      </div>
-      <div class="product-info">
-        <small class="edition-tag">${item.tag.toUpperCase()}</small>
-        <h3 class="product-title">${displayTitle}</h3>
-        <p class="price-row">&#2547;<span class="product-price">${item.price}</span></p>
-      </div>
-    `;
+    if (products.length === 0) {
+        empty.querySelector("h3").textContent = "No jerseys available yet";
+        empty.querySelector("p").textContent = "New season drops will appear here once added by the admin.";
+        empty.style.display = "block";
+        return;
+    }
 
-    card.addEventListener("click", function () {
-      openProductModal(card, item);
-    });
+    empty.style.display = "none";
 
-    catalog.insertBefore(card, emptyState);
-  }
+    for (let i = 0; i < products.length; i++) {
+        let item = products[i];
+        let title = item.kit ? item.name + " (" + item.kit + ")" : item.name;
+
+        let card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML =
+            '<div class="card-img">' +
+                '<img src="' + item.image + '" alt="' + title + '">' +
+                '<span class="preview-badge">QUICK PREVIEW</span>' +
+            '</div>' +
+            '<div class="card-info">' +
+                '<small class="tag">' + item.tag.toUpperCase() + '</small>' +
+                '<h3>' + title + '</h3>' +
+                '<p class="price-row">&#2547;<span>' + item.price + '</span></p>' +
+            '</div>';
+
+        card.addEventListener("click", function () {
+            openModal(item, title);
+        });
+
+        catalog.insertBefore(card, empty);
+    }
 }
 
-// Filter jerseys by search text or nav category
+
+// SEARCH AND FILTER
 function filterJerseys() {
-  const query = document.getElementById("searchInput").value.trim().toLowerCase();
-  const cards = document.querySelectorAll(".product-card");
-  const emptyState = document.getElementById("emptyState");
-  let visibleCount = 0;
+    let query = document.getElementById("searchInput").value.trim().toLowerCase();
+    let cards = document.querySelectorAll(".product-card");
+    let empty = document.getElementById("emptyState");
+    let visible = 0;
 
-  if (cards.length === 0) {
-    document.getElementById("itemCount").innerHTML = "0 items";
-    emptyState.querySelector("h3").innerHTML = "No jerseys available yet";
-    emptyState.querySelector("p").innerHTML = "New season drops will appear here once added by the admin.";
-    emptyState.style.display = "block";
-    return;
-  }
+    if (cards.length === 0) {
+        document.getElementById("itemCount").textContent = "0 items";
+        empty.querySelector("h3").textContent = "No jerseys available yet";
+        empty.querySelector("p").textContent = "New season drops will appear here once added by the admin.";
+        empty.style.display = "block";
+        return;
+    }
 
-  for (let i = 0; i < cards.length; i++) {
-    const title = cards[i].querySelector(".product-title").innerHTML.toLowerCase();
-    const edition = cards[i].querySelector(".edition-tag").innerHTML.toLowerCase();
+    for (let i = 0; i < cards.length; i++) {
+        let title = cards[i].querySelector("h3").textContent.toLowerCase();
+        let tag = cards[i].querySelector(".tag").textContent.toLowerCase();
 
-    if (title.indexOf(query) !== -1 || edition.indexOf(query) !== -1) {
-      cards[i].style.display = "flex";
-      visibleCount++;
+        if (title.indexOf(query) !== -1 || tag.indexOf(query) !== -1) {
+            cards[i].style.display = "flex";
+            visible++;
+        } else {
+            cards[i].style.display = "none";
+        }
+    }
+
+    document.getElementById("itemCount").textContent = visible + " items";
+
+    if (visible === 0) {
+        empty.querySelector("h3").textContent = "No jerseys matched your search";
+        empty.querySelector("p").textContent = "Try searching for another team, club, or collection.";
+        empty.style.display = "block";
     } else {
-      cards[i].style.display = "none";
+        empty.style.display = "none";
     }
-  }
-
-  document.getElementById("itemCount").innerHTML = visibleCount + " items";
-
-  if (visibleCount === 0) {
-    emptyState.querySelector("h3").innerHTML = "No jerseys matched your search";
-    emptyState.querySelector("p").innerHTML = "Try searching for another team, club, or collection.";
-    emptyState.style.display = "block";
-  } else {
-    emptyState.style.display = "none";
-  }
 }
 
-// Open Product Detail Modal
-function openProductModal(card, item) {
-  const imgSrc = item ? item.image : card.querySelector(".image-p").src;
-  const imgAlt = card.querySelector(".image-p").alt;
-  const edition = card.querySelector(".edition-tag").innerHTML;
-  const title = card.querySelector(".product-title").innerHTML;
-  const price = Number(card.querySelector(".product-price").innerHTML);
 
-  currentModalPrice = price;
-  currentModalTitle = title;
-  currentModalEdition = edition;
-  currentModalImage = imgSrc;
+// PRODUCT MODAL
+function openModal(item, title) {
+    currentItem = {
+        title: title,
+        edition: item.tag.toUpperCase(),
+        price: Number(item.price),
+        image: item.image
+    };
 
-  document.getElementById("modalImg").src = imgSrc;
-  document.getElementById("modalImg").alt = imgAlt;
-  document.getElementById("modalEdition").innerHTML = edition;
-  document.getElementById("modalTitle").innerHTML = title;
-  document.getElementById("modalPrice").innerHTML = price;
-  document.getElementById("modalQty").innerHTML = 1;
+    document.getElementById("modalImg").src = item.image;
+    document.getElementById("modalImg").alt = title;
+    document.getElementById("modalEdition").textContent = currentItem.edition;
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalPrice").textContent = currentItem.price;
+    document.getElementById("modalQty").textContent = 1;
 
-  // Render optional Admin Caption below title
-  let captionEl = document.getElementById("modalCaption");
-  if (!captionEl) {
-    captionEl = document.createElement("p");
-    captionEl.id = "modalCaption";
-    captionEl.style.color = "#aaaaaa";
-    captionEl.style.fontSize = "13px";
-    captionEl.style.marginBottom = "12px";
-    const titleEl = document.getElementById("modalTitle");
-    titleEl.parentNode.insertBefore(captionEl, titleEl.nextSibling);
-  }
-  captionEl.innerHTML = item && item.caption ? item.caption : "";
-  captionEl.style.display = item && item.caption ? "block" : "none";
-
-  // Enable only sizes with stock > 0 and auto-select the first available size
-  const sizeButtons = document.querySelectorAll("#productModal .size-btn");
-  let firstAvailableSelected = false;
-
-  for (let i = 0; i < sizeButtons.length; i++) {
-    const sz = sizeButtons[i].innerHTML;
-    const available = item && item.sizes ? (item.sizes[sz] || 0) > 0 : true;
-
-    sizeButtons[i].disabled = !available;
-    sizeButtons[i].style.opacity = available ? "1" : "0.35";
-    sizeButtons[i].style.cursor = available ? "pointer" : "not-allowed";
-
-    if (available && !firstAvailableSelected) {
-      sizeButtons[i].className = "size-btn selected";
-      firstAvailableSelected = true;
+    let caption = document.getElementById("modalCaption");
+    if (item.caption) {
+        caption.textContent = item.caption;
+        caption.style.display = "block";
     } else {
-      sizeButtons[i].className = "size-btn";
+        caption.textContent = "";
+        caption.style.display = "none";
     }
-  }
 
-  document.getElementById("productModal").style.display = "flex";
-}
+    let sizeBtns = document.querySelectorAll("#productModal .size-btn");
+    let picked = false;
 
-function closeProductModal() {
-  document.getElementById("productModal").style.display = "none";
-}
+    for (let i = 0; i < sizeBtns.length; i++) {
+        let sz = sizeBtns[i].textContent;
+        let inStock = item.sizes ? (item.sizes[sz] || 0) > 0 : true;
 
-// Modal Size Selection
-const modalSizeButtons = document.querySelectorAll("#productModal .size-btn");
-for (let i = 0; i < modalSizeButtons.length; i++) {
-  modalSizeButtons[i].addEventListener("click", function () {
-    if (this.disabled) return;
-    for (let j = 0; j < modalSizeButtons.length; j++) {
-      modalSizeButtons[j].className = "size-btn";
+        sizeBtns[i].disabled = !inStock;
+        sizeBtns[i].style.opacity = inStock ? "1" : "0.35";
+        sizeBtns[i].style.cursor = inStock ? "pointer" : "not-allowed";
+
+        if (inStock && !picked) {
+            sizeBtns[i].className = "size-btn selected";
+            picked = true;
+        } else {
+            sizeBtns[i].className = "size-btn";
+        }
     }
-    this.className = "size-btn selected";
-  });
+
+    document.getElementById("productModal").classList.add("show");
 }
 
-// Modal Quantity Increment & Decrement
+function closeModal() {
+    document.getElementById("productModal").classList.remove("show");
+}
+
+let sizeButtons = document.querySelectorAll("#productModal .size-btn");
+for (let i = 0; i < sizeButtons.length; i++) {
+    sizeButtons[i].addEventListener("click", function () {
+        if (this.disabled) {
+            return;
+        }
+        for (let j = 0; j < sizeButtons.length; j++) {
+            sizeButtons[j].classList.remove("selected");
+        }
+        this.classList.add("selected");
+    });
+}
+
 document.getElementById("modalMinusBtn").addEventListener("click", function () {
-  const qtyEl = document.getElementById("modalQty");
-  let qty = Number(qtyEl.innerHTML);
-  if (qty > 1) {
-    qtyEl.innerHTML = qty - 1;
-  }
+    let qtyEl = document.getElementById("modalQty");
+    let qty = Number(qtyEl.textContent);
+    if (qty > 1) {
+        qtyEl.textContent = qty - 1;
+    }
 });
 
 document.getElementById("modalPlusBtn").addEventListener("click", function () {
-  const qtyEl = document.getElementById("modalQty");
-  let qty = Number(qtyEl.innerHTML);
-  qtyEl.innerHTML = qty + 1;
+    let qtyEl = document.getElementById("modalQty");
+    qtyEl.textContent = Number(qtyEl.textContent) + 1;
 });
 
-// Modal Add to Bag button
 document.getElementById("modalAddBtn").addEventListener("click", function () {
-  const selectedBtn = document.querySelector("#productModal .size-btn.selected");
-  if (!selectedBtn) return;
-
-  const qty = Number(document.getElementById("modalQty").innerHTML);
-  const selectedSize = selectedBtn.innerHTML;
-  const itemId = currentModalTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + selectedSize.toLowerCase();
-
-  let found = false;
-  for (let i = 0; i < bag.length; i++) {
-    if (bag[i].id === itemId) {
-      bag[i].qty += qty;
-      found = true;
-      break;
+    let activeSize = document.querySelector("#productModal .size-btn.selected");
+    if (!activeSize || !currentItem) {
+        return;
     }
-  }
 
-  if (!found) {
-    bag.push({
-      id: itemId,
-      title: currentModalTitle,
-      edition: currentModalEdition,
-      image: currentModalImage,
-      size: selectedSize,
-      price: currentModalPrice,
-      qty: qty,
-      hasPrint: false,
-      printName: "",
-      printNumber: "",
-      isCustomOrder: false
-    });
-  }
+    let qty = Number(document.getElementById("modalQty").textContent);
+    let size = activeSize.textContent;
+    let id = currentItem.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + size.toLowerCase();
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(bag));
-  updateCartUI();
-  closeProductModal();
+    let found = false;
+    for (let i = 0; i < bag.length; i++) {
+        if (bag[i].id === id) {
+            bag[i].qty += qty;
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        bag.push({
+            id: id,
+            title: currentItem.title,
+            edition: currentItem.edition,
+            image: currentItem.image,
+            size: size,
+            price: currentItem.price,
+            qty: qty,
+            hasPrint: false,
+            printName: "",
+            printNumber: "",
+            isCustomOrder: false
+        });
+    }
+
+    localStorage.setItem(BAG_KEY, JSON.stringify(bag));
+    updateCart();
+    closeModal();
 });
 
-// Close Modal on X button or clicking dark backdrop
-document.getElementById("closeModalBtn").addEventListener("click", closeProductModal);
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
 document.getElementById("productModal").addEventListener("click", function (event) {
-  if (event.target.id === "productModal") {
-    closeProductModal();
-  }
+    if (event.target.id === "productModal") {
+        closeModal();
+    }
 });
 
-// Reset search on ALL JERSEYS nav click
+
+// NAVIGATION AND SEARCH
 document.getElementById("allJerseysBtn").addEventListener("click", function () {
-  document.getElementById("searchInput").value = "";
-  filterJerseys();
+    document.getElementById("searchInput").value = "";
+    filterJerseys();
 });
 
-// Category filter nav links
-const catLinks = document.querySelectorAll(".cat-link");
+let catLinks = document.querySelectorAll(".cat-link");
 for (let i = 0; i < catLinks.length; i++) {
-  catLinks[i].addEventListener("click", function () {
-    document.getElementById("searchInput").value = this.getAttribute("data-filter");
-    filterJerseys();
-  });
+    catLinks[i].addEventListener("click", function () {
+        document.getElementById("searchInput").value = this.getAttribute("data-filter");
+        filterJerseys();
+    });
 }
 
-// Live search
 document.getElementById("searchInput").addEventListener("keyup", filterJerseys);
 
-// Live sync if Admin updates catalog or Cart updates bag in another open tab
 window.addEventListener("storage", function (event) {
-  if (event.key === CATALOG_KEY) {
-    renderCatalog();
-    filterJerseys();
-  }
-  if (event.key === STORAGE_KEY) {
-    bag = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    updateCartUI();
-  }
+    if (event.key === BAG_KEY) {
+        bag = JSON.parse(localStorage.getItem(BAG_KEY)) || [];
+        updateCart();
+    }
 });
 
-// Initialize Catalog & Cart Display
+
+// INITIALIZE
 renderCatalog();
-updateCartUI();
+updateCart();

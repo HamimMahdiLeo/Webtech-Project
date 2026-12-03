@@ -1,40 +1,40 @@
-/* Reset & Threaded Stories Design Tokens */
+/* Starter Reset */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Color Variables */
 :root {
-  --bg-body: #0b0b0b;
-  --bg-hero: #111111;
-  --bg-card: #171717;
-  --bg-surface: #191919;
+  --bg: #0b0b0b;
+  --card: #171717;
+  --surface: #191919;
   --border-dark: #222222;
-  --border-subtle: #333333;
+  --border: #333333;
   --border-input: #444444;
-  --accent-lime: #c6ff00;
-  --accent-red: #ff3333;
-  --text-primary: #ffffff;
-  --text-secondary: #aaaaaa;
-  --text-muted: #888888;
+  --lime: #c6ff00;
+  --red: #ff3333;
+  --text: #ffffff;
+  --subtext: #aaaaaa;
+  --muted: #888888;
 }
 
 body {
-  background-color: var(--bg-body);
-  color: var(--text-primary);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: Arial, sans-serif;
 }
 
-/* Top Storefront Header */
+/* Header */
 header {
   height: 67px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 40px;
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-body);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -46,16 +46,16 @@ header {
 }
 
 .logo a {
-  color: var(--text-primary);
+  color: var(--text);
   text-decoration: none;
 }
 
 .logo span {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 nav a {
-  color: var(--text-secondary);
+  color: var(--subtext);
   text-decoration: none;
   margin: 0 14px;
   font-size: 13px;
@@ -63,7 +63,7 @@ nav a {
 
 nav a:hover,
 nav a.active-nav {
-  color: var(--accent-lime);
+  color: var(--lime);
   font-weight: bold;
 }
 
@@ -75,20 +75,20 @@ nav a.active-nav {
 
 .signin-link {
   padding: 10px 20px;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
   text-decoration: none;
   font-size: 12px;
   font-weight: bold;
 }
 
 .signin-link:hover {
-  border-color: var(--accent-lime);
-  color: var(--accent-lime);
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
-/* Centered Studio Card */
+/* Studio Card */
 .studio-wrapper {
   padding: 42px 20px 60px 20px;
   display: flex;
@@ -98,8 +98,8 @@ nav a.active-nav {
 .studio-card {
   width: 100%;
   max-width: 820px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   padding: 36px 40px;
 }
 
@@ -108,7 +108,7 @@ nav a.active-nav {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2px;
-  color: var(--accent-lime);
+  color: var(--lime);
   margin-bottom: 8px;
 }
 
@@ -121,11 +121,11 @@ nav a.active-nav {
 
 .studio-subtitle {
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--muted);
   margin-bottom: 26px;
 }
 
-/* Top Two Inputs */
+/* Top Inputs */
 .top-meta-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -137,15 +137,15 @@ nav a.active-nav {
   display: block;
   font-size: 12px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: var(--text);
   margin-bottom: 8px;
 }
 
 .ts-input {
   width: 100%;
-  background-color: var(--bg-body);
+  background-color: var(--bg);
   border: 1px solid var(--border-input);
-  color: var(--text-primary);
+  color: var(--text);
   padding: 11px 12px;
   font-family: Arial, sans-serif;
   font-size: 13px;
@@ -153,24 +153,24 @@ nav a.active-nav {
 }
 
 .ts-input:focus {
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
-/* Player Roster Table */
+/* Roster Table */
 .roster-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border);
 }
 
 .roster-table {
   width: 100%;
   border-collapse: collapse;
-  background-color: var(--bg-surface);
+  background-color: var(--surface);
 }
 
 .roster-table thead th {
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
   text-align: left;
   padding: 12px 14px;
@@ -206,8 +206,8 @@ nav a.active-nav {
 
 .remove-row-btn {
   background: none;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border: 1px solid var(--border);
+  color: var(--muted);
   width: 28px;
   height: 28px;
   font-size: 16px;
@@ -215,8 +215,8 @@ nav a.active-nav {
 }
 
 .remove-row-btn:hover {
-  border-color: var(--accent-red);
-  color: var(--accent-red);
+  border-color: var(--red);
+  color: var(--red);
 }
 
 .add-row-link {
@@ -225,7 +225,7 @@ nav a.active-nav {
   margin-bottom: 24px;
   background: none;
   border: none;
-  color: var(--accent-lime);
+  color: var(--lime);
   font-size: 13px;
   font-weight: bold;
   text-decoration: underline;
@@ -236,7 +236,7 @@ nav a.active-nav {
   opacity: 0.85;
 }
 
-/* Separate Player & GK Design Upload Boxes + Payment Button */
+/* Upload Boxes and Payment Button */
 .bottom-upload-action-row {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -252,7 +252,7 @@ nav a.active-nav {
 
 .design-dropzone {
   min-height: 76px;
-  background-color: var(--bg-surface);
+  background-color: var(--surface);
   border: 1px dashed var(--border-input);
   display: flex;
   align-items: center;
@@ -264,7 +264,7 @@ nav a.active-nav {
 }
 
 .design-dropzone:hover {
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 .dropzone-text {
@@ -276,13 +276,17 @@ nav a.active-nav {
 .dropzone-text strong {
   font-size: 11px;
   letter-spacing: 0.8px;
-  color: var(--text-primary);
+  color: var(--text);
 }
 
 .dropzone-text span {
   font-size: 12px;
-  color: var(--accent-lime);
+  color: var(--lime);
   text-decoration: underline;
+}
+
+.file-input {
+  display: none;
 }
 
 #playerKitPreview,
@@ -296,7 +300,7 @@ nav a.active-nav {
 .payment-btn {
   width: 100%;
   min-height: 76px;
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   border: none;
   color: #000000;
   font-size: 13px;
@@ -313,7 +317,7 @@ nav a.active-nav {
   margin-top: 14px;
   font-size: 13px;
   font-weight: bold;
-  color: var(--accent-red);
+  color: var(--red);
 }
 
 /* Size Chart */
@@ -328,8 +332,8 @@ nav a.active-nav {
 }
 
 .size-chart-box {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .size-chart-header {
@@ -338,7 +342,7 @@ nav a.active-nav {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1px;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .size-chart-list {
@@ -348,23 +352,24 @@ nav a.active-nav {
   flex-direction: column;
   gap: 10px;
   font-size: 13px;
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 .size-chart-list li strong {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 /* Footer */
 .copyright {
   padding: 25px 40px;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   font-size: 12px;
   display: flex;
   justify-content: space-between;
 }
 
+/* Mobile Responsive */
 @media (max-width: 780px) {
   header {
     padding: 0 20px;

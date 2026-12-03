@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,15 +17,15 @@
     <h2 id="formTitle">Customer Sign Up</h2>
     <p id="formSubtitle">Find your colours. Wear your story. Create an account for your next jersey.</p>
 
-    <form id="signupForm" novalidate>
+    <form id="signupForm" name="signupForm" onsubmit="return validateForm()">
 
-      <!-- 3-Segment Role Switcher (Customer | Delivery Man | Admin) -->
+      <!-- Role Switcher -->
       <div class="form-group">
-        <label class="who_am_i">I am a</label>
-        <div class="role-segmented" role="tablist">
-          <button type="button" class="role-tab active" data-role="customer">Customer</button>
-          <button type="button" class="role-tab" data-role="delivery">Delivery Man</button>
-          <button type="button" class="role-tab" data-role="admin">Admin</button>
+        <label class="who-am-i">I am a</label>
+        <div class="role-segmented">
+          <button type="button" id="tabCustomer" class="role-tab active" onclick="setRole('customer')">Customer</button>
+          <button type="button" id="tabDelivery" class="role-tab" onclick="setRole('delivery')">Delivery Man</button>
+          <button type="button" id="tabAdmin" class="role-tab" onclick="setRole('admin')">Admin</button>
         </div>
         <input type="hidden" id="role" name="role" value="customer">
       </div>
@@ -42,7 +42,7 @@
 
         <div class="form-group">
           <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" placeholder="01XXXXXXXXX" maxlength="11">
+          <input type="text" id="phone" name="phone" placeholder="01XXXXXXXXX" maxlength="11">
           <span class="error" id="phoneError"></span>
         </div>
 
@@ -76,7 +76,7 @@
       </fieldset>
 
       <!-- Delivery Man Only -->
-      <div id="deliveryFields" hidden>
+      <div id="deliveryFields">
         <fieldset>
           <legend>Identity &amp; Location</legend>
 
@@ -148,14 +148,14 @@
         <div class="form-group">
           <label for="password">Password</label>
           <input type="password" id="password" name="password" placeholder="Use at least 8 characters">
-          <button type="button" class="toggle-pass" data-target="password">Show</button>
+          <button type="button" id="togglePass1" class="toggle-pass" onclick="togglePass('password', 'togglePass1')">Show</button>
           <span class="error" id="passwordError"></span>
         </div>
 
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
           <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password">
-          <button type="button" class="toggle-pass" data-target="confirmPassword">Show</button>
+          <button type="button" id="togglePass2" class="toggle-pass" onclick="togglePass('confirmPassword', 'togglePass2')">Show</button>
           <span class="error" id="confirmPasswordError"></span>
         </div>
       </fieldset>
