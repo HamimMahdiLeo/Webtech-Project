@@ -10,14 +10,11 @@ let currentItem = null;
 // CART COUNTER
 function updateCart() {
     let qty = 0;
-    let total = 0;
 
     for (let i = 0; i < bag.length; i++) {
         qty += bag[i].qty;
-        total += (bag[i].price + (bag[i].hasPrint ? 250 : 0)) * bag[i].qty;
     }
 
-    document.getElementById("cartTotal").textContent = total.toLocaleString("en-IN");
     document.getElementById("cartCount").textContent = qty;
 }
 

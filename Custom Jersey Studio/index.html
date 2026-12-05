@@ -33,11 +33,11 @@
 
       <small class="studio-eyebrow">CUSTOM JERSEY STUDIO</small>
       <h1 class="studio-title">CUSTOM JERSEY DESIGN</h1>
-      <p class="studio-subtitle">Upload your design &bull; &#2547;1,150 per kit (Minimum 8 pieces)</p>
+      <p class="studio-subtitle">Upload your design &bull; Select fabric &amp; sleeve (Minimum 8 pieces)</p>
 
       <form id="customStudioForm" name="customStudioForm" onsubmit="return validateForm()">
 
-        <!-- Top Two Inputs -->
+        <!-- Top Inputs -->
         <div class="top-meta-grid">
           <div class="field-block">
             <label for="jerseyAmount">Enter Jersey Amount (Minimum 8 pieces)</label>
@@ -50,6 +50,17 @@
           </div>
         </div>
 
+        <!-- Fabric Dropdown (Single Fabric for Entire Order) -->
+        <div class="field-block fabric-field">
+          <label for="fabricSelect">Fabric Type</label>
+          <select id="fabricSelect" name="fabricSelect" class="ts-input">
+            <option value="box_mesh">Box Mesh Fabric</option>
+            <option value="pp_mesh">PP Mesh Fabric</option>
+            <option value="leaf_jacquard">Leaf Jacquard Fabric</option>
+            <option value="cube_jacquard">Cube Jacquard Fabric</option>
+          </select>
+        </div>
+
         <!-- Player Roster Table -->
         <div class="roster-table-wrap">
           <table class="roster-table">
@@ -58,6 +69,8 @@
                 <th>PLAYER NAME</th>
                 <th>SQUAD NUMBER</th>
                 <th>JERSEY SIZE</th>
+                <th>SLEEVE</th>
+                <th>PRICE</th>
                 <th class="action-col"></th>
               </tr>
             </thead>
@@ -83,6 +96,13 @@
                     <option value="XXL (GK)">XXL (GK)</option>
                   </select>
                 </td>
+                <td>
+                  <select class="ts-input sleeve-select-input" onchange="updatePrices()">
+                    <option value="half">Half Sleeve</option>
+                    <option value="full">Full Sleeve</option>
+                  </select>
+                </td>
+                <td class="row-price">&#2547;450</td>
                 <td class="action-col">
                   <button type="button" class="remove-row-btn" onclick="removeRow(this)">&times;</button>
                 </td>
@@ -109,6 +129,13 @@
                     <option value="XXL (GK)">XXL (GK)</option>
                   </select>
                 </td>
+                <td>
+                  <select class="ts-input sleeve-select-input" onchange="updatePrices()">
+                    <option value="half">Half Sleeve</option>
+                    <option value="full">Full Sleeve</option>
+                  </select>
+                </td>
+                <td class="row-price">&#2547;450</td>
                 <td class="action-col">
                   <button type="button" class="remove-row-btn" onclick="removeRow(this)">&times;</button>
                 </td>
@@ -117,7 +144,10 @@
           </table>
         </div>
 
-        <button type="button" id="addPlayerRowBtn" class="add-row-link">+ Add Player Row</button>
+        <div class="table-actions-row">
+          <button type="button" id="addPlayerRowBtn" class="add-row-link">+ Add Player Row</button>
+          <span id="totalPriceDisplay" class="total-price-text">Total: &#2547;3,600</span>
+        </div>
 
         <!-- Design Uploads and Payment Button -->
         <div class="bottom-upload-action-row">
@@ -142,6 +172,16 @@
               </div>
             </label>
             <input type="file" id="gkKitUpload" class="file-input" accept="image/*">
+
+            <!-- Additional Detail -->
+            <label for="additionalDetailUpload" class="design-dropzone">
+              <img id="detailPreview" src="" alt="Additional Detail Preview">
+              <div id="detailPlaceholder" class="dropzone-text">
+                <strong>ADDITIONAL DETAILS</strong>
+                <span>+ Upload</span>
+              </div>
+            </label>
+            <input type="file" id="additionalDetailUpload" class="file-input" accept="image/*">
 
           </div>
 

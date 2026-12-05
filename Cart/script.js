@@ -9,7 +9,6 @@ const FREE_DHAKA_THRESHOLD = 2500;
 let bag = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let deliveryZone = "dhaka";
 let paymentMethod = "Cash on Delivery";
-let promoApplied = false;
 
 
 // HELPER FUNCTIONS
@@ -38,13 +37,11 @@ function getTotals() {
     }
 
     let merchTotal = subtotal + printTotal;
-    let discount = promoApplied ? Math.round(merchTotal * 0.1) : 0;
-    let afterDiscount = merchTotal - discount;
 
     let delivery = 0;
-    if (afterDiscount > 0) {
+    if (merchTotal > 0) {
         if (deliveryZone === "dhaka") {
-            delivery = afterDiscount >= FREE_DHAKA_THRESHOLD ? 0 : 70;
+            delivery = merchTotal >= FREE_DHAKA_THRESHOLD ? 0 : 70;
         } else {
             delivery = 130;
         }
@@ -54,9 +51,8 @@ function getTotals() {
         subtotal: subtotal,
         printTotal: printTotal,
         merchTotal: merchTotal,
-        discount: discount,
         delivery: delivery,
-        grandTotal: afterDiscount + delivery,
+        grandTotal: merchTotal + delivery,
         totalQty: totalQty
     };
 }
@@ -69,7 +65,6 @@ function renderBag() {
     let listEl = document.getElementById("bagItemsList");
     let totals = getTotals();
 
-    document.getElementById("navCartTotal").innerHTML = formatBDT(totals.grandTotal);
     document.getElementById("navCartCount").innerHTML = totals.totalQty;
     document.getElementById("bagItemsLabel").innerHTML =
         totals.totalQty + (totals.totalQty === 1 ? " ITEM" : " ITEMS");
@@ -165,15 +160,6 @@ function renderBag() {
 
     document.getElementById("subtotalVal").innerHTML = formatBDT(totals.subtotal);
     document.getElementById("printTotalVal").innerHTML = formatBDT(totals.printTotal);
-
-    let discountRow = document.getElementById("discountRow");
-    if (promoApplied) {
-        discountRow.style.display = "flex";
-        document.getElementById("discountVal").innerHTML = "-" + formatBDT(totals.discount);
-    } else {
-        discountRow.style.display = "none";
-    }
-
     document.getElementById("deliveryVal").innerHTML =
         totals.delivery === 0 ? '<span class="text-lime">FREE</span>' : formatBDT(totals.delivery);
     document.getElementById("grandTotalVal").innerHTML = formatBDT(totals.grandTotal);
@@ -216,29 +202,12 @@ function updatePrintField(index, field, value) {
 
 document.getElementById("clearBagBtn").addEventListener("click", function () {
     bag = [];
-    promoApplied = false;
     saveBag();
     renderBag();
 });
 
 
-// PROMO CODE AND DELIVERY ZONE
-document.getElementById("applyPromoBtn").addEventListener("click", function () {
-    let code = document.getElementById("promoInput").value.trim().toUpperCase();
-    let feedback = document.getElementById("promoFeedback");
-
-    if (code === "THREADED10") {
-        promoApplied = true;
-        feedback.style.color = "#c6ff00";
-        feedback.innerHTML = "Code THREADED10 applied — 10% off your order!";
-    } else {
-        promoApplied = false;
-        feedback.style.color = "#ff3333";
-        feedback.innerHTML = "Invalid promo code. Try THREADED10.";
-    }
-    renderBag();
-});
-
+// DELIVERY ZONE
 let zoneTabs = document.querySelectorAll(".zone-tab");
 for (let i = 0; i < zoneTabs.length; i++) {
     zoneTabs[i].addEventListener("click", function () {
