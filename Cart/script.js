@@ -20,6 +20,20 @@ function saveBag() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(bag));
 }
 
+function getItemSubtotal(item) {
+    if (item.isCustomOrder && typeof item.totalPrice === "number") {
+        return Math.round(item.totalPrice);
+    }
+    return Math.round(Number(item.price) * Number(item.qty));
+}
+
+function getItemPrintTotal(item) {
+    if (!item.isCustomOrder && item.hasPrint) {
+        return PRINT_FEE * Number(item.qty);
+    }
+    return 0;
+}
+
 
 // CALCULATE TOTALS
 function getTotals() {
@@ -29,11 +43,9 @@ function getTotals() {
 
     for (let i = 0; i < bag.length; i++) {
         let item = bag[i];
-        subtotal += item.price * item.qty;
-        if (item.hasPrint) {
-            printTotal += PRINT_FEE * item.qty;
-        }
-        totalQty += item.qty;
+        subtotal += getItemSubtotal(item);
+        printTotal += getItemPrintTotal(item);
+        totalQty += Number(item.qty);
     }
 
     let merchTotal = subtotal + printTotal;
@@ -84,7 +96,7 @@ function renderBag() {
 
     for (let i = 0; i < bag.length; i++) {
         let item = bag[i];
-        let rowTotal = (item.price + (item.hasPrint ? PRINT_FEE : 0)) * item.qty;
+        let rowTotal = getItemSubtotal(item) + getItemPrintTotal(item);
 
         let card = document.createElement("div");
         card.className = "bag-item-card";
@@ -93,10 +105,31 @@ function renderBag() {
             ? '<img src="' + item.image + '" alt="' + item.title + '">'
             : '<div class="custom-kit-badge">CUSTOM<br>STUDIO</div>';
 
+        let metaHtml = "";
         let customizationHtml = "";
+        let qtyHtml = "";
+
         if (item.isCustomOrder) {
-            customizationHtml = '<div class="custom-roster-note">Team: ' + (item.teamName || item.title) + ' &bull; Roster: ' + (item.roster || item.printName) + '</div>';
+            let fabricLabel = item.fabric || item.size;
+            let rosterText = item.roster || item.printName || "Custom Squad Roster";
+
+            metaHtml =
+                '<p class="bag-item-meta">Fabric: <strong>' + fabricLabel +
+                '</strong> &bull; Qty: <strong>' + item.qty + ' pcs</strong></p>';
+
+            customizationHtml =
+                '<div class="custom-roster-note">Team: ' + (item.teamName || item.title) +
+                ' &bull; Roster: ' + rosterText + '</div>';
+
+            qtyHtml =
+                '<div class="qty-control">' +
+                    '<span class="qty-val" style="padding: 6px 12px;">' + item.qty + ' pcs (Custom Roster)</span>' +
+                '</div>';
         } else {
+            metaHtml =
+                '<p class="bag-item-meta">Size: <strong>' + item.size +
+                '</strong> &bull; Unit: ' + formatBDT(item.price) + '</p>';
+
             let checkedAttr = item.hasPrint ? "checked" : "";
             let printFieldsHtml = "";
             if (item.hasPrint) {
@@ -106,6 +139,7 @@ function renderBag() {
                         '<input type="text" class="print-num-input" maxlength="2" placeholder="NO." value="' + (item.printNumber || "") + '" oninput="updatePrintField(' + i + ', \'printNumber\', this.value)">' +
                     '</div>';
             }
+
             customizationHtml =
                 '<div class="kit-print-bar">' +
                     '<label class="print-toggle-label">' +
@@ -113,6 +147,13 @@ function renderBag() {
                         ' Add Player Name &amp; Number (+&#2547;' + PRINT_FEE + '/kit)' +
                     '</label>' +
                     printFieldsHtml +
+                '</div>';
+
+            qtyHtml =
+                '<div class="qty-control">' +
+                    '<button type="button" class="qty-btn" onclick="changeQty(' + i + ', -1)">-</button>' +
+                    '<span class="qty-val">' + item.qty + '</span>' +
+                    '<button type="button" class="qty-btn" onclick="changeQty(' + i + ', 1)">+</button>' +
                 '</div>';
         }
 
@@ -123,17 +164,13 @@ function renderBag() {
                     '<div>' +
                         '<span class="bag-item-edition">' + item.edition + '</span>' +
                         '<h3 class="bag-item-title">' + item.title + '</h3>' +
-                        '<p class="bag-item-meta">Size: <strong>' + item.size + '</strong> &bull; Unit: ' + formatBDT(item.price) + '</p>' +
+                        metaHtml +
                     '</div>' +
                     '<button type="button" class="remove-item-btn" onclick="removeItem(' + i + ')">&times;</button>' +
                 '</div>' +
                 customizationHtml +
                 '<div class="bag-item-bottom">' +
-                    '<div class="qty-control">' +
-                        '<button type="button" class="qty-btn" onclick="changeQty(' + i + ', -1)">-</button>' +
-                        '<span class="qty-val">' + item.qty + '</span>' +
-                        '<button type="button" class="qty-btn" onclick="changeQty(' + i + ', 1)">+</button>' +
-                    '</div>' +
+                    qtyHtml +
                     '<div class="bag-item-price">' + formatBDT(rowTotal) + '</div>' +
                 '</div>' +
             '</div>';
@@ -169,13 +206,14 @@ function renderBag() {
 
 // BAG ITEM CONTROLS
 function changeQty(index, delta) {
-    let minAllowed = bag[index].isCustomOrder ? 8 : 1;
-    let nextQty = bag[index].qty + delta;
+    if (bag[index].isCustomOrder) {
+        return;
+    }
 
-    if (nextQty < minAllowed) {
-        if (!bag[index].isCustomOrder) {
-            bag.splice(index, 1);
-        }
+    let nextQty = Number(bag[index].qty) + delta;
+
+    if (nextQty < 1) {
+        bag.splice(index, 1);
     } else {
         bag[index].qty = nextQty;
     }
