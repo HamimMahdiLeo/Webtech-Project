@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Threaded Stories</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="mainlogo.webp" type="image/webp">
 </head>
 <body>
 
@@ -20,31 +19,25 @@
       <a href="#products" class="cat-link" data-filter="retro">RETRO</a>
       <a href="#products" class="cat-link" data-filter="trending">TRENDING</a>
       <a href="../Custom Jersey Studio/index.html">CUSTOM STUDIO</a>
+      <a href="../Admin/index.html">ADMIN</a>
     </nav>
 
     <div class="header-right">
-      <div class="search-wrapper">
-        <input type="text" id="searchInput" placeholder="Search jerseys..." autocomplete="off">
-      </div>
-      <a href="../Cart/index.html" class="cart-pill" id="cartBtn">
-        BAG &#2547;<span id="cartTotal">0</span> <b id="cartCount">0</b>
-      </a>
-      <a href="login.html" class="signin-link">SIGN IN</a>
+      <input type="text" id="searchInput" class="search" placeholder="Search jerseys..." autocomplete="off">
+      <a href="../Cart/index.html" class="cart-pill">MY BAG<b id="cartCount">0</b></a>
+      <a href="../Sign Up/index.html" class="signin-btn">SIGN IN</a>
     </div>
   </header>
 
-  <!-- Main Hero Section -->
+  <!-- Hero Section -->
   <section class="hero" id="home">
-    <div class="hero-content">
+    <div class="hero-left">
       <p class="season">NEW SEASON 2026/27</p>
-
       <h1>WEAR THE <br><span>LEGACY.</span></h1>
-
-      <p>
+      <p class="hero-desc">
         Built for ninety minutes and beyond.
         Rep your colors with our latest matchday and retro drops.
       </p>
-
       <a href="#products" class="shop-btn">SHOP NOW &#8595;</a>
     </div>
 
@@ -53,38 +46,37 @@
     </div>
   </section>
 
-  <!-- Products Section (Starts Empty Until Admin Publishes Jerseys) -->
+  <!-- Products Section -->
   <section class="products" id="products">
+    <div class="products-head">
+      <h2>PRODUCTS</h2>
+      <p class="items" id="itemCount">0 items</p>
+    </div>
 
-    <h2>PRODUCTS</h2>
-    <p class="items" id="itemCount">0 items</p>
-
-    <div class="product-container" id="catalog">
-
-      <!-- Empty Store / Search State -->
-      <div id="emptyState" class="empty-state" style="display: block;">
+    <div class="product-grid" id="catalog">
+      <div id="emptyState" class="empty">
         <h3>No jerseys available yet</h3>
         <p>New season drops will appear here once added by the admin.</p>
       </div>
-
     </div>
   </section>
 
-  <!-- Product Detail Modal UI -->
-  <div id="productModal" class="modal-overlay">
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="modal">
     <div class="modal-box">
       <button type="button" id="closeModalBtn" class="close-btn">&times;</button>
 
-      <div class="modal-image">
+      <div class="modal-img">
         <img id="modalImg" src="" alt="Jersey Preview">
       </div>
 
-      <div class="modal-details">
-        <small id="modalEdition" class="edition-tag"></small>
+      <div class="modal-info">
+        <small id="modalEdition" class="tag"></small>
         <h2 id="modalTitle"></h2>
+        <p id="modalCaption" class="caption"></p>
         <p class="modal-price">&#2547;<span id="modalPrice">0</span></p>
 
-        <div class="size-selector">
+        <div class="sizes">
           <span>Size:</span>
           <button type="button" class="size-btn">S</button>
           <button type="button" class="size-btn selected">M</button>
@@ -93,13 +85,13 @@
           <button type="button" class="size-btn">XXL</button>
         </div>
 
-        <div class="modal-action-row">
-          <div class="qty-control">
-            <button type="button" id="modalMinusBtn" class="qty-btn">-</button>
-            <span id="modalQty" class="qty-value">1</span>
-            <button type="button" id="modalPlusBtn" class="qty-btn">+</button>
+        <div class="modal-actions">
+          <div class="qty-box">
+            <button type="button" id="modalMinusBtn">-</button>
+            <span id="modalQty">1</span>
+            <button type="button" id="modalPlusBtn">+</button>
           </div>
-          <button type="button" id="modalAddBtn" class="add-to-cart-btn">ADD TO BAG</button>
+          <button type="button" id="modalAddBtn" class="add-btn">ADD TO BAG</button>
         </div>
       </div>
     </div>
@@ -109,22 +101,14 @@
   <footer>
     <div class="footer-about">
       <h2>THREADED<span> STORIES</span></h2>
-      <ul class="footer-contact">
+      <ul class="contact-list">
         <li>
           <a href="https://www.facebook.com/profile.php?id=61566366863820" target="_blank" rel="noopener noreferrer">
-            <i class="w-icon-facebook"></i> Threaded Stories
+            Threaded Stories
           </a>
         </li>
-        <li>
-          <a href="tel:+8801420420420">
-            <i class="w-icon-phone"></i> +880 1420 420 420
-          </a>
-        </li>
-        <li>
-          <a href="mailto:hamimmahdi2602@gmail.com">
-            <i class="w-icon-envelop-closed"></i> hamimmahdi2602@gmail.com
-          </a>
-        </li>
+        <li><a href="tel:+8801420420420">+880 1420 420 420</a></li>
+        <li><a href="mailto:hamimmahdi2602@gmail.com">hamimmahdi2602@gmail.com</a></li>
       </ul>
     </div>
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- Top Storefront Header -->
+  <!-- Header -->
   <header>
     <h2 class="logo"><a href="../Dashboard/index.html">THREADED<span> STORIES</span></a></h2>
 
@@ -27,27 +27,38 @@
     </div>
   </header>
 
-  <!-- Main Custom Jersey Studio Container -->
-  <main class="studio-wrapper">
+  <!-- Main Studio Box -->
+  <div class="studio-wrapper">
     <div class="studio-card">
 
       <small class="studio-eyebrow">CUSTOM JERSEY STUDIO</small>
       <h1 class="studio-title">CUSTOM JERSEY DESIGN</h1>
-      <p class="studio-subtitle">Upload your design &bull; &#2547;1,150 per kit (Minimum 8 pieces)</p>
+      <p class="studio-subtitle">Upload your design &bull; Select fabric &amp; sleeve (Minimum 8 pieces)</p>
 
-      <form id="customStudioForm" novalidate>
+      <form id="customStudioForm" name="customStudioForm" onsubmit="return validateForm()">
 
-        <!-- Top Two Inputs: Jersey Amount & Team Name -->
+        <!-- Top Inputs -->
         <div class="top-meta-grid">
           <div class="field-block">
             <label for="jerseyAmount">Enter Jersey Amount (Minimum 8 pieces)</label>
-            <input type="number" id="jerseyAmount" min="8" placeholder="e.g. 12" class="ts-input">
+            <input type="number" id="jerseyAmount" name="jerseyAmount" min="8" placeholder="e.g. 12" class="ts-input">
           </div>
 
           <div class="field-block">
             <label for="teamNameInput">Team name</label>
-            <input type="text" id="teamNameInput" placeholder="Enter your team name" class="ts-input">
+            <input type="text" id="teamNameInput" name="teamName" placeholder="Enter your team name" class="ts-input">
           </div>
+        </div>
+
+        <!-- Fabric Dropdown (Single Fabric for Entire Order) -->
+        <div class="field-block fabric-field">
+          <label for="fabricSelect">Fabric Type</label>
+          <select id="fabricSelect" name="fabricSelect" class="ts-input">
+            <option value="box_mesh">Box Mesh Fabric</option>
+            <option value="pp_mesh">PP Mesh Fabric</option>
+            <option value="leaf_jacquard">Leaf Jacquard Fabric</option>
+            <option value="cube_jacquard">Cube Jacquard Fabric</option>
+          </select>
         </div>
 
         <!-- Player Roster Table -->
@@ -58,6 +69,8 @@
                 <th>PLAYER NAME</th>
                 <th>SQUAD NUMBER</th>
                 <th>JERSEY SIZE</th>
+                <th>SLEEVE</th>
+                <th>PRICE</th>
                 <th class="action-col"></th>
               </tr>
             </thead>
@@ -83,8 +96,15 @@
                     <option value="XXL (GK)">XXL (GK)</option>
                   </select>
                 </td>
+                <td>
+                  <select class="ts-input sleeve-select-input" onchange="updatePrices()">
+                    <option value="half">Half Sleeve</option>
+                    <option value="full">Full Sleeve</option>
+                  </select>
+                </td>
+                <td class="row-price">&#2547;450</td>
                 <td class="action-col">
-                  <button type="button" class="remove-row-btn" title="Remove row">&times;</button>
+                  <button type="button" class="remove-row-btn" onclick="removeRow(this)">&times;</button>
                 </td>
               </tr>
 
@@ -109,21 +129,31 @@
                     <option value="XXL (GK)">XXL (GK)</option>
                   </select>
                 </td>
+                <td>
+                  <select class="ts-input sleeve-select-input" onchange="updatePrices()">
+                    <option value="half">Half Sleeve</option>
+                    <option value="full">Full Sleeve</option>
+                  </select>
+                </td>
+                <td class="row-price">&#2547;450</td>
                 <td class="action-col">
-                  <button type="button" class="remove-row-btn" title="Remove row">&times;</button>
+                  <button type="button" class="remove-row-btn" onclick="removeRow(this)">&times;</button>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <button type="button" id="addPlayerRowBtn" class="add-row-link">+ Add Player Row</button>
+        <div class="table-actions-row">
+          <button type="button" id="addPlayerRowBtn" class="add-row-link">+ Add Player Row</button>
+          <span id="totalPriceDisplay" class="total-price-text">Total: &#2547;3,600</span>
+        </div>
 
-        <!-- Bottom Row: Separate Player & GK Jersey Design Uploads + GO TO PAYMENT -->
+        <!-- Design Uploads and Payment Button -->
         <div class="bottom-upload-action-row">
           <div class="dual-upload-group">
 
-            <!-- Left: Player Jersey Design -->
+            <!-- Player Jersey Upload -->
             <label for="playerKitUpload" class="design-dropzone">
               <img id="playerKitPreview" src="" alt="Player Jersey Design Preview">
               <div id="playerKitPlaceholder" class="dropzone-text">
@@ -131,9 +161,9 @@
                 <span>+ Upload Player Kit</span>
               </div>
             </label>
-            <input type="file" id="playerKitUpload" accept="image/*" style="display: none;">
+            <input type="file" id="playerKitUpload" class="file-input" accept="image/*">
 
-            <!-- Right: GK Jersey Design -->
+            <!-- GK Jersey Upload -->
             <label for="gkKitUpload" class="design-dropzone">
               <img id="gkKitPreview" src="" alt="GK Jersey Design Preview">
               <div id="gkKitPlaceholder" class="dropzone-text">
@@ -141,7 +171,17 @@
                 <span>+ Upload GK Kit</span>
               </div>
             </label>
-            <input type="file" id="gkKitUpload" accept="image/*" style="display: none;">
+            <input type="file" id="gkKitUpload" class="file-input" accept="image/*">
+
+            <!-- Additional Detail -->
+            <label for="additionalDetailUpload" class="design-dropzone">
+              <img id="detailPreview" src="" alt="Additional Detail Preview">
+              <div id="detailPlaceholder" class="dropzone-text">
+                <strong>ADDITIONAL DETAILS</strong>
+                <span>+ Upload</span>
+              </div>
+            </label>
+            <input type="file" id="additionalDetailUpload" class="file-input" accept="image/*">
 
           </div>
 
@@ -151,7 +191,7 @@
         <p id="studioFeedback" class="feedback-msg"></p>
       </form>
 
-      <!-- Size Chart Section -->
+      <!-- Size Chart -->
       <section class="size-chart-section">
         <h3>SIZE CHART</h3>
         <div class="size-chart-box">
@@ -169,7 +209,7 @@
       </section>
 
     </div>
-  </main>
+  </div>
 
   <!-- Footer -->
   <div class="copyright">

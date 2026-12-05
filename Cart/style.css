@@ -1,23 +1,23 @@
-/* Reset & Design Tokens */
+/* Starter Reset */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Color Variables */
 :root {
-  --bg-body: #0b0b0b;
-  --bg-hero: #111111;
-  --bg-card: #171717;
-  --bg-surface: #191919;
+  --bg: #0b0b0b;
+  --card: #171717;
+  --surface: #191919;
   --border-dark: #222222;
-  --border-subtle: #333333;
+  --border: #333333;
   --border-input: #444444;
-  --accent-lime: #c6ff00;
-  --accent-red: #ff3333;
-  --text-primary: #ffffff;
-  --text-secondary: #aaaaaa;
-  --text-muted: #888888;
+  --lime: #c6ff00;
+  --red: #ff3333;
+  --text: #ffffff;
+  --subtext: #aaaaaa;
+  --muted: #888888;
 }
 
 html {
@@ -25,8 +25,8 @@ html {
 }
 
 body {
-  background-color: var(--bg-body);
-  color: var(--text-primary);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: Arial, sans-serif;
 }
 
@@ -37,8 +37,8 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 0 40px;
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-body);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -47,17 +47,17 @@ header {
 .logo {
   font-size: 27px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: var(--text);
   text-decoration: none;
 }
 
 .logo span,
 .footer-about span {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 nav a {
-  color: var(--text-secondary);
+  color: var(--subtext);
   text-decoration: none;
   margin: 0 14px;
   font-size: 13px;
@@ -65,7 +65,7 @@ nav a {
 
 nav a:hover,
 nav a.active-link {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 .header-right {
@@ -80,16 +80,16 @@ nav a.active-link {
   font-size: 13px;
   font-weight: bold;
   letter-spacing: 0.5px;
-  color: var(--text-primary);
+  color: var(--text);
   text-decoration: none;
 }
 
 .active-pill {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 .header-right b {
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
   padding: 4px 8px;
   border-radius: 50%;
@@ -98,17 +98,17 @@ nav a.active-link {
 
 .signin-link {
   padding: 10px 20px;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
   text-decoration: none;
   font-size: 12px;
   font-weight: bold;
 }
 
 .signin-link:hover {
-  border-color: var(--accent-lime);
-  color: var(--accent-lime);
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
 /* Main Bag Layout */
@@ -124,11 +124,11 @@ nav a.active-link {
   justify-content: space-between;
   padding-bottom: 24px;
   margin-bottom: 30px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border);
 }
 
 .bag-badge {
-  color: var(--accent-lime);
+  color: var(--lime);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 3px;
@@ -147,7 +147,7 @@ nav a.active-link {
 }
 
 .bag-count-label {
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 13px;
   font-weight: bold;
   letter-spacing: 1.5px;
@@ -155,8 +155,8 @@ nav a.active-link {
 
 .clear-btn {
   background: none;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  color: var(--subtext);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1px;
@@ -165,15 +165,15 @@ nav a.active-link {
 }
 
 .clear-btn:hover {
-  border-color: var(--accent-red);
-  color: var(--accent-red);
+  border-color: var(--red);
+  color: var(--red);
 }
 
 /* Empty Bag State */
 .empty-bag-box {
   display: none;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   text-align: center;
   padding: 70px 24px;
 }
@@ -184,7 +184,7 @@ nav a.active-link {
 }
 
 .empty-bag-box p {
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 14px;
   margin-bottom: 28px;
 }
@@ -205,22 +205,22 @@ nav a.active-link {
 }
 
 .btn-lime {
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
 }
 
 .btn-outline {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .btn-outline:hover {
-  border-color: var(--accent-lime);
-  color: var(--accent-lime);
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
-/* Two-Column Grid */
+/* Two-Column Bag Grid */
 .bag-grid {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
@@ -235,10 +235,10 @@ nav a.active-link {
   margin-bottom: 20px;
 }
 
-/* Individual Bag Item Card */
+/* Bag Item Card */
 .bag-item-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   padding: 18px;
   display: flex;
   gap: 18px;
@@ -263,8 +263,8 @@ nav a.active-link {
 }
 
 .custom-kit-badge {
-  background-color: var(--bg-surface);
-  color: var(--accent-lime);
+  background-color: var(--surface);
+  color: var(--lime);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
@@ -287,7 +287,7 @@ nav a.active-link {
 }
 
 .bag-item-edition {
-  color: var(--accent-lime);
+  color: var(--lime);
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -301,22 +301,22 @@ nav a.active-link {
 
 .bag-item-meta {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--subtext);
 }
 
 .remove-item-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 18px;
   cursor: pointer;
 }
 
 .remove-item-btn:hover {
-  color: var(--accent-red);
+  color: var(--red);
 }
 
-/* Optional Player Name & Number Customization Strip */
+/* Name and Number Print Option */
 .kit-print-bar {
   margin-top: 12px;
   padding-top: 12px;
@@ -328,12 +328,12 @@ nav a.active-link {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--subtext);
   cursor: pointer;
 }
 
 .print-toggle-label input[type="checkbox"] {
-  accent-color: var(--accent-lime);
+  accent-color: var(--lime);
 }
 
 .print-inputs {
@@ -343,16 +343,16 @@ nav a.active-link {
 }
 
 .print-inputs input {
-  background-color: var(--bg-body);
+  background-color: var(--bg);
   border: 1px solid var(--border-input);
-  color: var(--text-primary);
+  color: var(--text);
   padding: 7px 10px;
   font-size: 12px;
   outline: none;
 }
 
 .print-inputs input:focus {
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 .print-name-input {
@@ -368,10 +368,10 @@ nav a.active-link {
 .custom-roster-note {
   margin-top: 10px;
   padding: 8px 10px;
-  background-color: var(--bg-surface);
-  border-left: 2px solid var(--accent-lime);
+  background-color: var(--surface);
+  border-left: 2px solid var(--lime);
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--subtext);
   white-space: pre-line;
 }
 
@@ -385,14 +385,14 @@ nav a.active-link {
 .qty-control {
   display: inline-flex;
   align-items: center;
-  background-color: var(--bg-body);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
 }
 
 .qty-btn {
   background: none;
   border: none;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 15px;
   font-weight: bold;
   padding: 6px 12px;
@@ -400,7 +400,7 @@ nav a.active-link {
 }
 
 .qty-btn:hover {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 .qty-val {
@@ -415,10 +415,10 @@ nav a.active-link {
   font-weight: bold;
 }
 
-/* Promo Box */
+/* Promo Code Box */
 .promo-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   padding: 20px;
 }
 
@@ -427,12 +427,12 @@ nav a.active-link {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
-  color: var(--text-secondary);
+  color: var(--subtext);
   margin-bottom: 10px;
 }
 
 .promo-card label span {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 .promo-row {
@@ -442,23 +442,23 @@ nav a.active-link {
 
 .promo-row input {
   flex: 1;
-  background-color: var(--bg-body);
+  background-color: var(--bg);
   border: 1px solid var(--border-input);
-  color: var(--text-primary);
+  color: var(--text);
   padding: 11px 12px;
   font-size: 13px;
   outline: none;
 }
 
 .promo-row input:focus {
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 .btn-outline-sm {
   padding: 0 20px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 1px;
@@ -466,8 +466,8 @@ nav a.active-link {
 }
 
 .btn-outline-sm:hover {
-  border-color: var(--accent-lime);
-  color: var(--accent-lime);
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
 .promo-feedback {
@@ -475,11 +475,15 @@ nav a.active-link {
   font-size: 12px;
 }
 
-/* Right Checkout / Summary Panel */
+/* Right Summary & Checkout Box */
 .panel-box {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   padding: 28px;
+}
+
+#checkoutCard {
+  display: none;
 }
 
 .panel-head {
@@ -488,7 +492,7 @@ nav a.active-link {
   align-items: center;
   padding-bottom: 16px;
   margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border);
 }
 
 .panel-head h3 {
@@ -497,14 +501,14 @@ nav a.active-link {
 }
 
 .currency-tag {
-  color: var(--accent-lime);
+  color: var(--lime);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
 }
 
 .shipping-meter {
-  background-color: var(--bg-surface);
+  background-color: var(--surface);
   border: 1px solid var(--border-dark);
   padding: 14px;
   margin-bottom: 18px;
@@ -512,19 +516,19 @@ nav a.active-link {
 
 .shipping-meter p {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--subtext);
   margin-bottom: 8px;
 }
 
 .meter-track {
   height: 5px;
-  background-color: var(--bg-body);
+  background-color: var(--bg);
 }
 
 .meter-fill {
   height: 100%;
   width: 0%;
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   transition: width 0.25s;
 }
 
@@ -537,9 +541,9 @@ nav a.active-link {
 
 .zone-tab {
   padding: 11px 8px;
-  background-color: var(--bg-body);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--subtext);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 0.5px;
@@ -547,9 +551,9 @@ nav a.active-link {
 }
 
 .zone-tab.active {
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 .totals-list {
@@ -560,40 +564,46 @@ nav a.active-link {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
-  color: var(--text-secondary);
+  color: var(--subtext);
   margin-bottom: 12px;
 }
 
+#discountRow {
+  display: none;
+}
+
 .total-line span:last-child {
-  color: var(--text-primary);
+  color: var(--text);
   font-weight: bold;
 }
 
 .line-divider {
   height: 1px;
-  background-color: var(--border-subtle);
+  background-color: var(--border);
   margin: 14px 0;
 }
 
 .grand-total {
   font-size: 16px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: var(--text);
 }
 
 .grand-total span:last-child {
   font-size: 22px;
 }
 
-.text-lime {
-  color: var(--accent-lime) !important;
+.text-lime,
+.total-line .text-lime,
+.checkout-payable-bar .text-lime {
+  color: var(--lime);
 }
 
 .btn-lime-full {
   width: 100%;
   padding: 15px;
   border: none;
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
   font-size: 13px;
   font-weight: bold;
@@ -609,7 +619,7 @@ nav a.active-link {
   display: block;
   text-align: center;
   margin-top: 14px;
-  color: var(--text-muted);
+  color: var(--muted);
   text-decoration: none;
   font-size: 12px;
   font-weight: bold;
@@ -617,14 +627,14 @@ nav a.active-link {
 }
 
 .continue-link:hover {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 /* Express Checkout Form */
 .text-btn {
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--subtext);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1px;
@@ -632,7 +642,7 @@ nav a.active-link {
 }
 
 .text-btn:hover {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 .field-group {
@@ -643,16 +653,16 @@ nav a.active-link {
   display: block;
   font-size: 12px;
   font-weight: bold;
-  color: var(--text-secondary);
+  color: var(--subtext);
   margin-bottom: 6px;
 }
 
 .field-group input,
 .field-group textarea {
   width: 100%;
-  background-color: var(--bg-body);
+  background-color: var(--bg);
   border: 1px solid var(--border-input);
-  color: var(--text-primary);
+  color: var(--text);
   padding: 11px;
   font-family: Arial, sans-serif;
   font-size: 13px;
@@ -661,18 +671,18 @@ nav a.active-link {
 
 .field-group input:focus,
 .field-group textarea:focus {
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 .error {
   display: block;
-  color: var(--accent-red);
+  color: var(--red);
   font-size: 12px;
   margin-top: 5px;
 }
 
-.errorBorder {
-  border-color: var(--accent-red) !important;
+.field-group .error-border {
+  border-color: var(--red);
 }
 
 .payment-options {
@@ -683,26 +693,26 @@ nav a.active-link {
 
 .pay-option {
   padding: 11px 6px;
-  background-color: var(--bg-body);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--subtext);
   font-size: 11px;
   font-weight: bold;
   cursor: pointer;
 }
 
 .pay-option.active {
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 .checkout-payable-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   padding: 14px 16px;
   margin-bottom: 16px;
   font-size: 13px;
@@ -731,8 +741,8 @@ nav a.active-link {
 .confirm-box {
   width: 100%;
   max-width: 440px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   padding: 36px;
   text-align: center;
 }
@@ -743,15 +753,21 @@ nav a.active-link {
 }
 
 .confirm-box p {
-  color: var(--text-secondary);
+  color: var(--subtext);
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 24px;
 }
 
+.confirm-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
 /* Footer */
 footer {
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--border);
   padding: 60px 40px;
   display: flex;
   justify-content: space-between;
@@ -776,12 +792,12 @@ footer {
 }
 
 .footer-contact a {
-  color: var(--text-muted);
+  color: var(--muted);
   text-decoration: none;
 }
 
 .footer-contact a:hover {
-  color: var(--accent-lime);
+  color: var(--lime);
 }
 
 footer h4 {
@@ -794,18 +810,19 @@ footer h4 {
 footer p {
   margin-bottom: 17px;
   font-size: 14px;
-  color: var(--text-secondary);
+  color: var(--subtext);
 }
 
 .copyright {
   padding: 25px 40px;
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   font-size: 12px;
   display: flex;
   justify-content: space-between;
 }
 
+/* Mobile Responsive */
 @media (max-width: 768px) {
   header {
     padding: 15px;

@@ -1,63 +1,63 @@
-/* Reset & Threaded Stories Design Tokens */
+/* Starter Reset */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Color Variables */
 :root {
-  --bg-body: #0b0b0b;
-  --bg-card: #171717;
-  --bg-surface: #191919;
+  --bg: #0b0b0b;
+  --card: #171717;
+  --surface: #191919;
   --border-dark: #222222;
-  --border-subtle: #333333;
+  --border: #333333;
   --border-input: #444444;
-  --accent-lime: #c6ff00;
-  --accent-red: #ff3333;
-  --text-primary: #ffffff;
-  --text-secondary: #aaaaaa;
-  --text-muted: #888888;
+  --lime: #c6ff00;
+  --red: #ff3333;
+  --text: #ffffff;
+  --subtext: #aaaaaa;
 }
 
 body {
-  background-color: var(--bg-body);
-  color: var(--text-primary);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: Arial, sans-serif;
   min-height: 100vh;
 }
 
-/* Top Navigation */
+/* Navigation Bar */
 nav {
   height: 67px;
   display: flex;
   align-items: center;
   padding: 0 40px;
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-body);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
 }
 
 nav a {
   padding: 10px 18px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   text-decoration: none;
   font-size: 12px;
   font-weight: bold;
 }
 
 nav a:hover {
-  border-color: var(--accent-lime);
-  color: var(--accent-lime);
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
-/* Centered Container */
+/* Main Form Box */
 .container {
   width: 100%;
   max-width: 520px;
   margin: 40px auto 60px auto;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   padding: 34px 36px;
 }
 
@@ -66,7 +66,7 @@ nav a:hover {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2px;
-  color: var(--accent-lime);
+  color: var(--lime);
   margin-bottom: 8px;
 }
 
@@ -78,16 +78,16 @@ nav a:hover {
 
 #formSubtitle {
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--subtext);
   margin-bottom: 24px;
 }
 
-/* 3-Segment Horizontal Role Switcher (Customer | Delivery Man | Admin) */
+/* Role Switcher Buttons */
 .role-segmented {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background-color: var(--bg-body);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
   padding: 4px;
   gap: 4px;
 }
@@ -96,7 +96,7 @@ nav a:hover {
   padding: 11px 8px;
   background: transparent;
   border: none;
-  color: var(--text-secondary);
+  color: var(--subtext);
   font-family: Arial, sans-serif;
   font-size: 13px;
   font-weight: bold;
@@ -104,18 +104,18 @@ nav a:hover {
 }
 
 .role-tab:hover {
-  color: var(--text-primary);
+  color: var(--text);
 }
 
 .role-tab.active {
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   color: #000000;
 }
 
-/* Fieldsets & Form Groups */
+/* Form Sections & Inputs */
 fieldset {
   border: 1px solid var(--border-dark);
-  background-color: var(--bg-surface);
+  background-color: var(--surface);
   padding: 20px;
   margin-bottom: 20px;
 }
@@ -125,7 +125,7 @@ legend {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 1.5px;
-  color: var(--accent-lime);
+  color: var(--lime);
   text-transform: uppercase;
 }
 
@@ -142,11 +142,11 @@ label {
   display: block;
   font-size: 12px;
   font-weight: bold;
-  color: var(--text-primary);
+  color: var(--text);
   margin-bottom: 7px;
 }
 
-.who_am_i{
+.who-am-i {
   font-size: 20px;
   color: #ffffff;
 }
@@ -155,9 +155,9 @@ input,
 select,
 textarea {
   width: 100%;
-  background-color: var(--bg-body);
+  background-color: var(--bg);
   border: 1px solid var(--border-input);
-  color: var(--text-primary);
+  color: var(--text);
   padding: 11px 12px;
   font-family: Arial, sans-serif;
   font-size: 13px;
@@ -167,11 +167,16 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--accent-lime);
+  border-color: var(--lime);
 }
 
 textarea {
   resize: vertical;
+}
+
+/* Hidden by Default */
+#deliveryFields {
+  display: none;
 }
 
 /* Show/Hide Password Button */
@@ -180,8 +185,8 @@ textarea {
   right: 10px;
   top: 29px;
   background: none;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  color: var(--subtext);
   font-size: 11px;
   font-weight: bold;
   padding: 4px 8px;
@@ -189,24 +194,24 @@ textarea {
 }
 
 .toggle-pass:hover {
-  border-color: var(--accent-lime);
-  color: var(--accent-lime);
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
-/* Validation Error Text */
+/* Error Messages */
 .error {
   display: block;
   font-size: 11px;
   font-weight: bold;
-  color: var(--accent-red);
+  color: var(--red);
   margin-top: 5px;
 }
 
-/* Submit Button & Footer Link */
+/* Submit Button & Login Link */
 #submitBtn {
   width: 100%;
   padding: 14px 20px;
-  background-color: var(--accent-lime);
+  background-color: var(--lime);
   border: none;
   color: #000000;
   font-size: 13px;
@@ -224,11 +229,11 @@ textarea {
   margin-top: 18px;
   text-align: center;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--subtext);
 }
 
 .login-link a {
-  color: var(--accent-lime);
+  color: var(--lime);
   font-weight: bold;
   text-decoration: none;
 }
@@ -237,10 +242,7 @@ textarea {
   text-decoration: underline;
 }
 
-[hidden] {
-  display: none !important;
-}
-
+/* Mobile Responsive */
 @media (max-width: 600px) {
   nav {
     padding: 0 18px;

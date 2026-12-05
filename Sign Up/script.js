@@ -1,191 +1,254 @@
-const USERS_KEY = "threadedStoriesUsers";
+const storageKey = "threadedStoriesUsers";
 
-const roleInput = document.getElementById("role");
-const roleTabs = document.querySelectorAll(".role-tab");
-const customerFields = document.getElementById("customerFields");
-const deliveryFields = document.getElementById("deliveryFields");
-const vehicleType = document.getElementById("vehicleType");
-const bikeRegBox = document.getElementById("bikeRegBox");
-
-const ROLE_INFO = {
+const roleInfo = {
   customer: {
     tag: "JOIN THE CLUB",
     title: "Customer Sign Up",
     subtitle: "Find your colours. Wear your story. Create an account for your next jersey.",
-    btn: "SIGN UP AS CUSTOMER \u2192"
+    btn: "SIGN UP AS CUSTOMER &rarr;"
   },
   delivery: {
     tag: "ON THE MOVE",
     title: "Delivery Man Sign Up",
     subtitle: "Bring the game to their doorstep. Join our delivery team in Dhaka.",
-    btn: "SIGN UP AS DELIVERY MAN \u2192"
+    btn: "SIGN UP AS DELIVERY MAN &rarr;"
   },
   admin: {
     tag: "TEAM ACCESS",
     title: "Admin Sign Up",
     subtitle: "Behind every great match-day order is a great team. Join the workspace.",
-    btn: "SIGN UP AS ADMIN \u2192"
+    btn: "SIGN UP AS ADMIN &rarr;"
   }
 };
 
-// Handle 3-Segment Role Tab Clicks
-for (let i = 0; i < roleTabs.length; i++) {
-  roleTabs[i].addEventListener("click", function () {
-    const selectedRole = this.getAttribute("data-role");
-    roleInput.value = selectedRole;
+const errorIds = [
+  "fullNameError",
+  "phoneError",
+  "genderError",
+  "emailError",
+  "customerAddressError",
+  "presentAddressError",
+  "nidError",
+  "bloodGroupError",
+  "operatingAreaError",
+  "bikeRegError",
+  "passwordError",
+  "confirmPasswordError"
+];
 
-    for (let j = 0; j < roleTabs.length; j++) {
-      roleTabs[j].classList.remove("active");
-    }
-    this.classList.add("active");
+// Switch between Customer, Delivery Man, and Admin
+function setRole(role) {
+  document.getElementById("role").value = role;
 
-    clearErrors();
+  document.getElementById("tabCustomer").className = "role-tab";
+  document.getElementById("tabDelivery").className = "role-tab";
+  document.getElementById("tabAdmin").className = "role-tab";
 
-    customerFields.hidden = selectedRole !== "customer";
-    deliveryFields.hidden = selectedRole !== "delivery";
-
-    document.getElementById("roleTag").textContent = ROLE_INFO[selectedRole].tag;
-    document.getElementById("formTitle").textContent = ROLE_INFO[selectedRole].title;
-    document.getElementById("formSubtitle").textContent = ROLE_INFO[selectedRole].subtitle;
-    document.getElementById("submitBtn").textContent = ROLE_INFO[selectedRole].btn;
-  });
-}
-
-// Show Bike Registration Number only when Bike is selected
-vehicleType.addEventListener("change", function () {
-  bikeRegBox.hidden = this.value !== "Bike";
-  if (this.value !== "Bike") {
-    document.getElementById("bikeRegError").textContent = "";
+  if (role === "customer") {
+    document.getElementById("tabCustomer").className = "role-tab active";
+    document.getElementById("customerFields").style.display = "block";
+    document.getElementById("deliveryFields").style.display = "none";
+  } else if (role === "delivery") {
+    document.getElementById("tabDelivery").className = "role-tab active";
+    document.getElementById("customerFields").style.display = "none";
+    document.getElementById("deliveryFields").style.display = "block";
+  } else {
+    document.getElementById("tabAdmin").className = "role-tab active";
+    document.getElementById("customerFields").style.display = "none";
+    document.getElementById("deliveryFields").style.display = "none";
   }
-});
 
-// Toggle Show/Hide Password
-const toggleButtons = document.querySelectorAll(".toggle-pass");
-for (let i = 0; i < toggleButtons.length; i++) {
-  toggleButtons[i].addEventListener("click", function () {
-    const input = document.getElementById(this.getAttribute("data-target"));
-    const isPassword = input.type === "password";
-    input.type = isPassword ? "text" : "password";
-    this.textContent = isPassword ? "Hide" : "Show";
-  });
-}
-
-function clearErrors() {
-  const errors = document.querySelectorAll(".error");
-  for (let i = 0; i < errors.length; i++) {
-    errors[i].textContent = "";
-  }
-}
-
-function setError(id, message) {
-  document.getElementById(id).textContent = message;
-}
-
-// Form Validation & Save to localStorage
-document.getElementById("signupForm").addEventListener("submit", function (event) {
-  event.preventDefault();
   clearErrors();
 
-  const role = roleInput.value;
-  const fullName = document.getElementById("fullName").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const gender = document.getElementById("gender").value;
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
+  document.getElementById("roleTag").innerHTML = roleInfo[role].tag;
+  document.getElementById("formTitle").innerHTML = roleInfo[role].title;
+  document.getElementById("formSubtitle").innerHTML = roleInfo[role].subtitle;
+  document.getElementById("submitBtn").innerHTML = roleInfo[role].btn;
+}
 
-  let isValid = true;
+// Show bike registration box only when Bike is selected
+function checkVehicle() {
+  let vehicle = document.getElementById("vehicleType").value;
+  let bikeBox = document.getElementById("bikeRegBox");
 
-  // Common Personal Details
-  if (fullName.length < 3) {
-    setError("fullNameError", "Enter your full name (minimum 3 characters).");
-    isValid = false;
+  if (vehicle === "Bike") {
+    bikeBox.style.display = "block";
+  } else {
+    bikeBox.style.display = "none";
+    document.getElementById("bikeRegError").innerHTML = "";
   }
-  if (!/^01[3-9]\d{8}$/.test(phone)) {
-    setError("phoneError", "Enter a valid 11-digit BD phone number (01XXXXXXXXX).");
-    isValid = false;
+}
+
+document.getElementById("vehicleType").addEventListener("change", checkVehicle);
+
+// Show or hide password
+function togglePass(inputId, btnId) {
+  let box = document.getElementById(inputId);
+  let btn = document.getElementById(btnId);
+
+  if (box.type === "password") {
+    box.type = "text";
+    btn.innerHTML = "Hide";
+  } else {
+    box.type = "password";
+    btn.innerHTML = "Show";
   }
-  if (!gender) {
-    setError("genderError", "Please select your gender.");
-    isValid = false;
+}
+
+// Clear all error messages
+function clearErrors() {
+  for (let i = 0; i < errorIds.length; i++) {
+    document.getElementById(errorIds[i]).innerHTML = "";
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    setError("emailError", "Enter a valid email address.");
-    isValid = false;
+}
+
+// Show one error message
+function showError(id, msg) {
+  document.getElementById(id).innerHTML = msg;
+}
+
+// Check if a string has only digits (0-9)
+function onlyDigits(text) {
+  if (text.length === 0) {
+    return false;
+  }
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] < "0" || text[i] > "9") {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Validate form and save user to localStorage
+function validateForm() {
+  clearErrors();
+
+  let role = document.getElementById("role").value;
+  let name = document.getElementById("fullName").value.trim();
+  let phone = document.getElementById("phone").value.trim();
+  let gender = document.getElementById("gender").value;
+  let email = document.getElementById("email").value.trim();
+  let pass = document.getElementById("password").value;
+  let cpass = document.getElementById("confirmPassword").value;
+
+  let ok = true;
+
+  // Common checks
+  if (name.length < 3) {
+    showError("fullNameError", "Enter your full name (minimum 3 characters).");
+    ok = false;
   }
 
-  const user = {
+  let validPhone = phone.length === 11 &&
+                   onlyDigits(phone) &&
+                   phone.slice(0, 2) === "01" &&
+                   phone[2] >= "3" &&
+                   phone[2] <= "9";
+
+  if (!validPhone) {
+    showError("phoneError", "Enter a valid 11-digit BD phone number (01XXXXXXXXX).");
+    ok = false;
+  }
+
+  if (gender === "") {
+    showError("genderError", "Please select your gender.");
+    ok = false;
+  }
+
+  let atPos = email.indexOf("@");
+  let dotPos = email.lastIndexOf(".");
+  let validEmail = atPos > 0 &&
+                   dotPos > atPos + 1 &&
+                   dotPos < email.length - 1 &&
+                   email.indexOf(" ") === -1;
+
+  if (!validEmail) {
+    showError("emailError", "Enter a valid email address.");
+    ok = false;
+  }
+
+  let user = {
     id: "user-" + Date.now(),
     role: role,
-    fullName: fullName,
+    fullName: name,
     phone: phone,
     gender: gender,
     email: email
   };
 
-  // Customer Validation
+  // Customer checks
   if (role === "customer") {
-    const customerAddress = document.getElementById("customerAddress").value.trim();
-    if (customerAddress.length < 8) {
-      setError("customerAddressError", "Enter your full delivery address.");
-      isValid = false;
-    }
-    user.address = customerAddress;
+    let addr = document.getElementById("customerAddress").value.trim();
+    user.address = addr;
   }
 
-  // Delivery Man Validation
+  // Delivery Man checks
   if (role === "delivery") {
-    const presentAddress = document.getElementById("presentAddress").value.trim();
-    const nid = document.getElementById("nid").value.trim();
-    const bloodGroup = document.getElementById("bloodGroup").value;
-    const operatingArea = document.getElementById("operatingArea").value;
-    const vehicle = vehicleType.value;
-    const bikeReg = document.getElementById("bikeReg").value.trim();
+    let addr = document.getElementById("presentAddress").value.trim();
+    let nid = document.getElementById("nid").value.trim();
+    let blood = document.getElementById("bloodGroup").value;
+    let area = document.getElementById("operatingArea").value;
+    let vehicle = document.getElementById("vehicleType").value;
+    let bike = document.getElementById("bikeReg").value.trim();
 
-    if (presentAddress.length < 8) {
-      setError("presentAddressError", "Enter your present address.");
-      isValid = false;
-    }
-    if (!/^\d{10}$|^\d{13}$|^\d{17}$/.test(nid)) {
-      setError("nidError", "Enter a valid 10, 13, or 17-digit NID number.");
-      isValid = false;
-    }
-    if (!bloodGroup) {
-      setError("bloodGroupError", "Select your blood group.");
-      isValid = false;
-    }
-    if (!operatingArea) {
-      setError("operatingAreaError", "Select your operating area.");
-      isValid = false;
-    }
-    if (vehicle === "Bike" && bikeReg.length < 6) {
-      setError("bikeRegError", "Enter your bike registration number.");
-      isValid = false;
+    if (addr.length < 8) {
+      showError("presentAddressError", "Enter your present address.");
+      ok = false;
     }
 
-    user.address = presentAddress;
+    let validNid = onlyDigits(nid) &&
+                   (nid.length === 10 || nid.length === 13 || nid.length === 17);
+
+    if (!validNid) {
+      showError("nidError", "Enter a valid 10, 13, or 17-digit NID number.");
+      ok = false;
+    }
+
+    if (blood === "") {
+      showError("bloodGroupError", "Select your blood group.");
+      ok = false;
+    }
+
+    if (area === "") {
+      showError("operatingAreaError", "Select your operating area.");
+      ok = false;
+    }
+
+    if (vehicle === "Bike" && bike.length < 6) {
+      showError("bikeRegError", "Enter your bike registration number.");
+      ok = false;
+    }
+
+    user.address = addr;
     user.nid = nid;
-    user.bloodGroup = bloodGroup;
-    user.operatingArea = operatingArea;
+    user.bloodGroup = blood;
+    user.operatingArea = area;
     user.vehicleType = vehicle;
-    user.bikeReg = vehicle === "Bike" ? bikeReg : "";
+    user.bikeReg = vehicle === "Bike" ? bike : "";
   }
 
-  // Password Validation
-  if (password.length < 8) {
-    setError("passwordError", "Password must be at least 8 characters.");
-    isValid = false;
-  }
-  if (confirmPassword !== password || !confirmPassword) {
-    setError("confirmPasswordError", "Passwords do not match.");
-    isValid = false;
+  // Password checks
+  if (pass.length < 8) {
+    showError("passwordError", "Password must be at least 8 characters.");
+    ok = false;
   }
 
-  if (!isValid) return;
+  if (cpass !== pass || cpass === "") {
+    showError("confirmPasswordError", "Passwords do not match.");
+    ok = false;
+  }
 
-  const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+  if (!ok) {
+    return false;
+  }
+
+  // Save to localStorage and go to login page
+  let saved = localStorage.getItem(storageKey);
+  let users = saved ? JSON.parse(saved) : [];
   users.push(user);
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  localStorage.setItem(storageKey, JSON.stringify(users));
 
   window.location.href = "login.html";
-});
+  return false;
+}
