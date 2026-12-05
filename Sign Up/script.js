@@ -180,10 +180,6 @@ function validateForm() {
   // Customer checks
   if (role === "customer") {
     let addr = document.getElementById("customerAddress").value.trim();
-    if (addr.length < 8) {
-      showError("customerAddressError", "Enter your full delivery address.");
-      ok = false;
-    }
     user.address = addr;
   }
 
