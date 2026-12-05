@@ -1,4 +1,4 @@
-// ===== 1. SELECT =====
+
 const roleButtons = document.querySelectorAll(".role");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
@@ -6,25 +6,23 @@ const togglePassword = document.getElementById("togglePassword");
 const eyeIcon = document.getElementById("eyeIcon");
 const loginForm = document.getElementById("loginForm");
 
-// ===== 4. REMEMBER =====
+
 let selectedRole = "Customer";
 
 
-// ===== Role buttons (one loop for all buttons) =====
+
 roleButtons.forEach(function (button) {
     button.addEventListener("click", function () {
-        // clean slate: sob theke active remove
         roleButtons.forEach(function (b) {
             b.classList.remove("active");
         });
-        // clicked button e active
         button.classList.add("active");
         selectedRole = button.dataset.role;
     });
 });
 
 
-// ===== Password show / hide =====
+
 togglePassword.addEventListener("click", function () {
     if (passwordInput.type === "password") {
         passwordInput.type = "text";
@@ -36,16 +34,15 @@ togglePassword.addEventListener("click", function () {
 });
 
 
-// ===== Error show / clear =====
+
 function showError(input, message) {
-    clearError(input);                       // age purono error muche felo
-    input.classList.add("error");            // lal border (CSS class)
+    clearError(input);                       
+    input.classList.add("error");           
 
     let msg = document.createElement("small");
     msg.className = "error-msg";
     msg.textContent = message;
 
-    // password field e box er pore, onno field e input er pore
     let place = input.parentElement.classList.contains("password-box")
         ? input.parentElement
         : input;
@@ -65,12 +62,10 @@ function clearError(input) {
 }
 
 
-// ===== Check functions (error message return kore, thik hole "") =====
 function checkEmailOrPhone(value) {
     if (value === "") {
         return "Email or phone is required.";
     }
-    // shudhu number hole phone, na hole email
     if (!isNaN(value)) {
         if (value.length !== 11 || value.slice(0, 2) !== "01") {
             return "Phone must be 11 digits and start with 01.";
@@ -94,7 +89,6 @@ function checkPassword(value) {
 }
 
 
-// ===== Type korle error muche jabe =====
 emailInput.addEventListener("input", function () {
     clearError(emailInput);
 });
@@ -103,7 +97,6 @@ passwordInput.addEventListener("input", function () {
 });
 
 
-// ===== Form submit =====
 loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -123,7 +116,6 @@ loginForm.addEventListener("submit", function (event) {
         showError(passwordInput, passwordError);
     }
 
-    // kono error thakle ekhanei thamo
     if (emailError !== "" || passwordError !== "") {
         return;
     }
@@ -132,7 +124,6 @@ loginForm.addEventListener("submit", function (event) {
 });
 
 
-// ===== Other links =====
 document.getElementById("forgotPassword").addEventListener("click", function (event) {
     event.preventDefault();
     alert("Forgot Password page will open here.");
