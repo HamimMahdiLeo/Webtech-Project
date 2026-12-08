@@ -181,7 +181,7 @@ document.getElementById("addJerseyForm").addEventListener("submit", async functi
 
     this.reset();
     document.getElementById("kitPreview").style.display = "none";
-    msgEl.textContent = name + " (" + kit + " • " + totalUnits + " pcs) saved to database!";
+    msgEl.textContent = (caption || name + " (" + kit + ")") + " (" + totalUnits + " pcs) saved to database!";
     renderStock();
 });
 
@@ -201,6 +201,7 @@ async function renderStock() {
 
     for (let i = 0; i < catalog.length; i++) {
         let item = catalog[i];
+        let displayTitle = item.caption ? item.caption : item.name + " (" + item.kit + ")";
         let total = 0;
         let sizeText = [];
         let keys = ["S", "M", "L", "XL", "XXL"];
@@ -220,7 +221,7 @@ async function renderStock() {
         row.className = "stock-row";
         row.innerHTML =
             '<div class="name">' +
-                item.name + ' (' + item.kit + ') &mdash; ' + formatBDT(item.price) +
+                displayTitle + ' &mdash; ' + formatBDT(item.price) +
                 '<small>' + total + ' pcs &bull; ' + sizeText.join(" | ") + '</small>' +
             '</div>' +
             '<button type="button" onclick="restockItem(' + item.id + ')">+10</button>' +

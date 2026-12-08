@@ -45,10 +45,12 @@ async function renderCatalog() {
 
     for (let i = 0; i < products.length; i++) {
         let item = products[i];
-        let title = item.kit ? item.name + " (" + item.kit + ")" : item.name;
+        let fallbackTitle = item.kit ? item.name + " (" + item.kit + ")" : item.name;
+        let title = item.caption ? item.caption : fallbackTitle;
 
         let card = document.createElement("div");
         card.className = "product-card";
+        card.setAttribute("data-team", (item.name + " " + item.kit).toLowerCase());
         card.innerHTML =
             '<div class="card-img">' +
                 '<img src="' + item.image + '" alt="' + title + '">' +
@@ -87,8 +89,9 @@ function filterJerseys() {
     for (let i = 0; i < cards.length; i++) {
         let title = cards[i].querySelector("h3").textContent.toLowerCase();
         let tag = cards[i].querySelector(".tag").textContent.toLowerCase();
+        let team = cards[i].getAttribute("data-team") || "";
 
-        if (title.indexOf(query) !== -1 || tag.indexOf(query) !== -1) {
+        if (title.indexOf(query) !== -1 || tag.indexOf(query) !== -1 || team.indexOf(query) !== -1) {
             cards[i].style.display = "flex";
             visible++;
         } else {
@@ -125,13 +128,8 @@ function openModal(item, title) {
     document.getElementById("modalQty").textContent = 1;
 
     let caption = document.getElementById("modalCaption");
-    if (item.caption) {
-        caption.textContent = item.caption;
-        caption.style.display = "block";
-    } else {
-        caption.textContent = "";
-        caption.style.display = "none";
-    }
+    caption.textContent = "";
+    caption.style.display = "none";
 
     let sizeBtns = document.querySelectorAll("#productModal .size-btn");
     let picked = false;
