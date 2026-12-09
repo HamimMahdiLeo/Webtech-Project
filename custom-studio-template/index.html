@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Threaded Stories - Custom Jersey Studio</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="icon" href="../Dashboard/mainlogo.webp" type="image/webp">
+</head>
+<body>
+ <header>
+ <h2 class="logo"><a href="../Dashboard/index.html">THREADED<span> STORIES</span></a></h2>
+ <nav>
+ <a href="../Dashboard/index.html#products">ALL JERSEYS</a>
+ <a href="../Dashboard/index.html#products">WORLD CUP</a>
+ <a href="../Dashboard/index.html#products">CLUB KITS</a>
+ <a href="../Dashboard/index.html#products">RETRO</a>
+ <a href="../Dashboard/index.html#products">TRENDING</a>
+ <a href="index.html" class="active-nav">CUSTOM STUDIO</a>
+ </nav>
+ <a href="../Dashboard/login.html" class="signin-link">SIGN IN</a>
+ </header>
+
+ <div class="card">
+ <h2>Custom Jersey Studio</h2>
+ <p class="subtitle">Upload your design, choose a fabric and list your squad. Minimum 8 jerseys.</p>
+
+ <form id="studioForm" novalidate>
+
+ <div class="row-2">
+ <div class="form-group">
+ <label for="teamName">Team Name</label>
+ <input type="text" id="teamName" placeholder="e.g. Dhaka Strikers">
+ <span class="error" id="teamError"></span>
+ </div>
+ <div class="form-group">
+ <label for="jerseyAmount">Number of Jerseys (minimum 8)</label>
+ <input type="number" id="jerseyAmount" value="8">
+ <span class="error" id="amountError"></span>
+ </div>
+ </div>
+
+ <div class="form-group">
+ <label for="fabric">Fabric Type</label>
+ <select id="fabric">
+ <option value="">Select</option>
+ <option value="box_mesh">Box Mesh Fabric</option>
+ <option value="pp_mesh">PP Mesh Fabric</option>
+ <option value="leaf_jacquard">Leaf Jacquard Fabric</option>
+ <option value="cube_jacquard">Cube Jacquard Fabric</option>
+ </select>
+ <span class="error" id="fabricError"></span>
+ <span class="hint" id="fabricHint">Half sleeve and full sleeve prices appear after you choose a fabric.</span>
+ </div>
+
+ <div class="form-group">
+ <label>Squad List</label>
+ <div class="table-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>#</th>
+ <th>Player Name</th>
+ <th>Number</th>
+ <th>Size</th>
+ <th>GK</th>
+ <th>Sleeve</th>
+ <th>Price</th>
+ <th></th>
+ </tr>
+ </thead>
+ <tbody id="rosterBody"></tbody>
+ </table>
+ </div>
+ <span class="error" id="rosterError"></span>
+ <button type="button" id="addRowBtn" class="secondary">+ Add Player</button>
+ </div>
+
+ <div class="row-3">
+ <div class="form-group">
+ <label for="playerKit">Player Jersey Design (required)</label>
+ <input type="file" id="playerKit" accept="image/*">
+ <img id="playerPreview" class="preview" alt="Player design preview">
+ <span class="error" id="playerError"></span>
+ </div>
+ <div class="form-group">
+ <label for="gkKit">GK Jersey Design (optional)</label>
+ <input type="file" id="gkKit" accept="image/*">
+ <img id="gkPreview" class="preview" alt="GK design preview">
+ <span class="error" id="gkError"></span>
+ </div>
+ <div class="form-group">
+ <label for="detailKit">Additional Details (optional)</label>
+ <input type="file" id="detailKit" accept="image/*">
+ <img id="detailPreview" class="preview" alt="Details preview">
+ <span class="error" id="detailError"></span>
+ </div>
+ </div>
+
+ <div class="total-box">
+ <span id="summaryText">8 jerseys</span>
+ <strong id="totalPrice">&#2547;0</strong>
+ </div>
+
+ <button type="submit">Go to Payment</button>
+ </form>
+ <p id="result"></p>
+
+ <h3 id="sizeChart">Size Chart</h3>
+ <table class="chart">
+ <tr><th>Size</th><th>Chest</th><th>Length</th><th>Fit</th></tr>
+ <tr><td>S</td><td>36"</td><td>26"</td><td>Slim / Athletic</td></tr>
+ <tr><td>M</td><td>38"</td><td>27"</td><td>Regular</td></tr>
+ <tr><td>L</td><td>40"</td><td>28"</td><td>Regular</td></tr>
+ <tr><td>XL</td><td>42"</td><td>29"</td><td>Relaxed / Goalkeeper</td></tr>
+ <tr><td>XXL</td><td>44"</td><td>30"</td><td>Loose / Oversized</td></tr>
+ </table>
+ </div>
+
+ <a href="#sizeChart" class="help-btn">Size Chart</a>
+ <script src="script.js"></script>
+</body>
+</html>
