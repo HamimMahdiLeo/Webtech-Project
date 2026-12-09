@@ -1,34 +1,22 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Dec 07, 2026 at 03:34 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
-
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
-
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
 
---
--- Database: `threaded stories`
---
+-- Create and select the database
+CREATE DATABASE IF NOT EXISTS `threaded stories` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `threaded stories`;
 
 -- --------------------------------------------------------
-
---
 -- Table structure for table `added_jerseys`
---
-
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `added_jerseys`;
 CREATE TABLE `added_jerseys` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `team_name` varchar(120) NOT NULL,
   `kit_type` varchar(40) NOT NULL,
   `quantity_s` int(11) DEFAULT 0,
@@ -40,12 +28,9 @@ CREATE TABLE `added_jerseys` (
   `caption` varchar(255) DEFAULT NULL,
   `tag` varchar(60) NOT NULL,
   `image_path` varchar(255) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `added_jerseys`
---
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `added_jerseys` (`id`, `team_name`, `kit_type`, `quantity_s`, `quantity_m`, `quantity_l`, `quantity_xl`, `quantity_xxl`, `price`, `caption`, `tag`, `image_path`, `created_at`) VALUES
 (1, 'FC Barcelona', 'Home', 12, 12, 24, 24, 8, 1200, 'FC Barcelona 2026-27 Home kit', 'CLUB COLLECTION', 'uploads/kit_1796325374.webp', '2026-12-03 19:16:14'),
@@ -70,46 +55,46 @@ INSERT INTO `added_jerseys` (`id`, `team_name`, `kit_type`, `quantity_s`, `quant
 (21, 'Chelsea', 'Home', 20, 20, 20, 20, 20, 1200, 'Chelsea 2026-27 Home kit', 'CLUB COLLECTION', 'uploads/kit_1796538327.webp', '2026-12-06 06:25:27');
 
 -- --------------------------------------------------------
-
---
 -- Table structure for table `admin`
---
-
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `admin`;
 CREATE TABLE `admin` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `full_name` varchar(100) NOT NULL,
   `phone` varchar(15) NOT NULL,
   `gender` varchar(20) NOT NULL,
   `email` varchar(120) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `phone` (`phone`),
+  UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
-
---
 -- Table structure for table `customer`
---
-
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `customer`;
 CREATE TABLE `customer` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `full_name` varchar(100) NOT NULL,
   `phone` varchar(15) NOT NULL,
   `gender` varchar(20) NOT NULL,
   `email` varchar(120) NOT NULL,
   `address` text NOT NULL,
   `password` varchar(255) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `phone` (`phone`),
+  UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
-
---
 -- Table structure for table `rider`
---
-
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `rider`;
 CREATE TABLE `rider` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `full_name` varchar(100) NOT NULL,
   `phone` varchar(15) NOT NULL,
   `gender` varchar(20) NOT NULL,
@@ -121,70 +106,12 @@ CREATE TABLE `rider` (
   `bike_number` varchar(50) DEFAULT NULL,
   `operating_area` varchar(100) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `phone` (`phone`),
+  UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `added_jerseys`
---
-ALTER TABLE `added_jerseys`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `admin`
---
-ALTER TABLE `admin`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `phone` (`phone`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- Indexes for table `customer`
---
-ALTER TABLE `customer`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `phone` (`phone`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- Indexes for table `rider`
---
-ALTER TABLE `rider`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `phone` (`phone`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `added_jerseys`
---
-ALTER TABLE `added_jerseys`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
-
---
--- AUTO_INCREMENT for table `admin`
---
-ALTER TABLE `admin`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `customer`
---
-ALTER TABLE `customer`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `rider`
---
-ALTER TABLE `rider`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
