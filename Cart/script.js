@@ -1,357 +1,311 @@
-// STORAGE KEYS AND CONSTANTS
-const STORAGE_KEY = "threadedStoriesBag";
-const ORDERS_KEY = "threadedStoriesOrders";
-const PRINT_FEE = 250;
-const FREE_DHAKA_THRESHOLD = 2500;
+const bagKey = "threadedStoriesBag";
+const zoneKey = "threadedStoriesZone";
+const printFee = 250;
+const freeLimit = 2500;
+let bag = [];
+let zone = "dhaka";
 
+const list = document.getElementById("bagItemsList");
+const emptyView = document.getElementById("emptyBagView");
+const activeView = document.getElementById("activeBagView");
+const clearBtn = document.getElementById("clearBagBtn");
+const dhakaBtn = document.getElementById("zoneDhaka");
+const outsideBtn = document.getElementById("zoneOutside");
 
-// INITIAL STATE
-let bag = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-let deliveryZone = "dhaka";
-let paymentMethod = "Cash on Delivery";
+dhakaBtn.addEventListener("click", function () {
+ setZone("dhaka");
+});
+outsideBtn.addEventListener("click", function () {
+ setZone("outside");
+});
+clearBtn.addEventListener("click", function () {
+ bag = [];
+ saveBag();
+ showBag();
+});
 
+loadBag();
+if (localStorage.getItem(zoneKey) === "outside") {
+ setZone("outside");
+} else {
+ setZone("dhaka");
+}
 
-// HELPER FUNCTIONS
-function formatBDT(amount) {
-    return "৳" + Math.round(amount).toLocaleString("en-IN");
+function loadBag() {
+ let saved = localStorage.getItem(bagKey);
+ if (saved) {
+ bag = JSON.parse(saved);
+ } else {
+ bag = [];
+ }
 }
 
 function saveBag() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bag));
+ localStorage.setItem(bagKey, JSON.stringify(bag));
 }
 
-function getItemSubtotal(item) {
-    if (item.isCustomOrder && typeof item.totalPrice === "number") {
-        return Math.round(item.totalPrice);
-    }
-    return Math.round(Number(item.price) * Number(item.qty));
+function taka(n) {
+ return "\u09F3" + Math.round(n);
 }
 
-function getItemPrintTotal(item) {
-    if (!item.isCustomOrder && item.hasPrint) {
-        return PRINT_FEE * Number(item.qty);
-    }
-    return 0;
+// make one element with a class and some text
+function makeEl(tag, className, text) {
+ let el = document.createElement(tag);
+ if (className) {
+ el.className = className;
+ }
+ if (text !== undefined) {
+ el.textContent = text;
+ }
+ return el;
 }
 
+function setZone(z) {
+ zone = z;
+ localStorage.setItem(zoneKey, z);
+ dhakaBtn.classList.remove("active");
+ outsideBtn.classList.remove("active");
+ if (z === "dhaka") {
+ dhakaBtn.classList.add("active");
+ } else {
+ outsideBtn.classList.add("active");
+ }
+ showBag();
+}
 
-// CALCULATE TOTALS
 function getTotals() {
-    let subtotal = 0;
-    let printTotal = 0;
-    let totalQty = 0;
-
-    for (let i = 0; i < bag.length; i++) {
-        let item = bag[i];
-        subtotal += getItemSubtotal(item);
-        printTotal += getItemPrintTotal(item);
-        totalQty += Number(item.qty);
-    }
-
-    let merchTotal = subtotal + printTotal;
-
-    let delivery = 0;
-    if (merchTotal > 0) {
-        if (deliveryZone === "dhaka") {
-            delivery = merchTotal >= FREE_DHAKA_THRESHOLD ? 0 : 70;
-        } else {
-            delivery = 130;
-        }
-    }
-
-    return {
-        subtotal: subtotal,
-        printTotal: printTotal,
-        merchTotal: merchTotal,
-        delivery: delivery,
-        grandTotal: merchTotal + delivery,
-        totalQty: totalQty
-    };
+ let subtotal = 0;
+ let printTotal = 0;
+ let qty = 0;
+ for (let i = 0; i < bag.length; i++) {
+ subtotal += Number(bag[i].price) * Number(bag[i].qty);
+ if (!bag[i].isCustomOrder && bag[i].hasPrint) {
+ printTotal += printFee * Number(bag[i].qty);
+ }
+ qty += Number(bag[i].qty);
+ }
+ let merch = subtotal + printTotal;
+ let delivery = 0;
+ if (merch > 0) {
+ if (zone === "outside") {
+ delivery = 130;
+ } else if (merch < freeLimit) {
+ delivery = 70;
+ }
+ }
+ return {
+ subtotal: subtotal,
+ printTotal: printTotal,
+ merch: merch,
+ delivery: delivery,
+ grand: merch + delivery,
+ qty: qty
+ };
 }
 
-
-// RENDER BAG ITEMS AND SUMMARY
-function renderBag() {
-    let emptyView = document.getElementById("emptyBagView");
-    let activeView = document.getElementById("activeBagView");
-    let listEl = document.getElementById("bagItemsList");
-    let totals = getTotals();
-
-    document.getElementById("navCartCount").innerHTML = totals.totalQty;
-    document.getElementById("bagItemsLabel").innerHTML =
-        totals.totalQty + (totals.totalQty === 1 ? " ITEM" : " ITEMS");
-
-    if (bag.length === 0) {
-        emptyView.style.display = "block";
-        activeView.style.display = "none";
-        document.getElementById("clearBagBtn").style.display = "none";
-        return;
-    }
-
-    emptyView.style.display = "none";
-    activeView.style.display = "grid";
-    document.getElementById("clearBagBtn").style.display = "inline-block";
-
-    listEl.innerHTML = "";
-
-    for (let i = 0; i < bag.length; i++) {
-        let item = bag[i];
-        let rowTotal = getItemSubtotal(item) + getItemPrintTotal(item);
-
-        let card = document.createElement("div");
-        card.className = "bag-item-card";
-
-        let thumbHtml = item.image
-            ? '<img src="' + item.image + '" alt="' + item.title + '">'
-            : '<div class="custom-kit-badge">CUSTOM<br>STUDIO</div>';
-
-        let metaHtml = "";
-        let customizationHtml = "";
-        let qtyHtml = "";
-
-        if (item.isCustomOrder) {
-            let fabricLabel = item.fabric || item.size;
-            let rosterText = item.roster || item.printName || "Custom Squad Roster";
-
-            metaHtml =
-                '<p class="bag-item-meta">Fabric: <strong>' + fabricLabel +
-                '</strong> &bull; Qty: <strong>' + item.qty + ' pcs</strong></p>';
-
-            customizationHtml =
-                '<div class="custom-roster-note">Team: ' + (item.teamName || item.title) +
-                ' &bull; Roster: ' + rosterText + '</div>';
-
-            qtyHtml =
-                '<div class="qty-control">' +
-                    '<span class="qty-val" style="padding: 6px 12px;">' + item.qty + ' pcs (Custom Roster)</span>' +
-                '</div>';
-        } else {
-            metaHtml =
-                '<p class="bag-item-meta">Size: <strong>' + item.size +
-                '</strong> &bull; Unit: ' + formatBDT(item.price) + '</p>';
-
-            let checkedAttr = item.hasPrint ? "checked" : "";
-            let printFieldsHtml = "";
-            if (item.hasPrint) {
-                printFieldsHtml =
-                    '<div class="print-inputs">' +
-                        '<input type="text" class="print-name-input" maxlength="14" placeholder="PLAYER NAME (e.g. YAMAL)" value="' + (item.printName || "") + '" oninput="updatePrintField(' + i + ', \'printName\', this.value)">' +
-                        '<input type="text" class="print-num-input" maxlength="2" placeholder="NO." value="' + (item.printNumber || "") + '" oninput="updatePrintField(' + i + ', \'printNumber\', this.value)">' +
-                    '</div>';
-            }
-
-            customizationHtml =
-                '<div class="kit-print-bar">' +
-                    '<label class="print-toggle-label">' +
-                        '<input type="checkbox" ' + checkedAttr + ' onchange="togglePrint(' + i + ')">' +
-                        ' Add Player Name &amp; Number (+&#2547;' + PRINT_FEE + '/kit)' +
-                    '</label>' +
-                    printFieldsHtml +
-                '</div>';
-
-            qtyHtml =
-                '<div class="qty-control">' +
-                    '<button type="button" class="qty-btn" onclick="changeQty(' + i + ', -1)">-</button>' +
-                    '<span class="qty-val">' + item.qty + '</span>' +
-                    '<button type="button" class="qty-btn" onclick="changeQty(' + i + ', 1)">+</button>' +
-                '</div>';
-        }
-
-        card.innerHTML =
-            '<div class="bag-item-thumb">' + thumbHtml + '</div>' +
-            '<div class="bag-item-body">' +
-                '<div class="bag-item-top">' +
-                    '<div>' +
-                        '<span class="bag-item-edition">' + item.edition + '</span>' +
-                        '<h3 class="bag-item-title">' + item.title + '</h3>' +
-                        metaHtml +
-                    '</div>' +
-                    '<button type="button" class="remove-item-btn" onclick="removeItem(' + i + ')">&times;</button>' +
-                '</div>' +
-                customizationHtml +
-                '<div class="bag-item-bottom">' +
-                    qtyHtml +
-                    '<div class="bag-item-price">' + formatBDT(rowTotal) + '</div>' +
-                '</div>' +
-            '</div>';
-
-        listEl.appendChild(card);
-    }
-
-    let meterText = document.getElementById("shippingMeterText");
-    let meterFill = document.getElementById("shippingMeterFill");
-
-    if (deliveryZone === "dhaka") {
-        if (totals.merchTotal >= FREE_DHAKA_THRESHOLD) {
-            meterText.innerHTML = "FREE Inside Dhaka delivery unlocked!";
-            meterFill.style.width = "100%";
-        } else {
-            let needed = FREE_DHAKA_THRESHOLD - totals.merchTotal;
-            meterText.innerHTML = "Add " + formatBDT(needed) + " more for FREE Inside Dhaka delivery";
-            meterFill.style.width = Math.min(100, (totals.merchTotal / FREE_DHAKA_THRESHOLD) * 100) + "%";
-        }
-    } else {
-        meterText.innerHTML = "Outside Dhaka Express Courier — Flat &#2547;130";
-        meterFill.style.width = "100%";
-    }
-
-    document.getElementById("subtotalVal").innerHTML = formatBDT(totals.subtotal);
-    document.getElementById("printTotalVal").innerHTML = formatBDT(totals.printTotal);
-    document.getElementById("deliveryVal").innerHTML =
-        totals.delivery === 0 ? '<span class="text-lime">FREE</span>' : formatBDT(totals.delivery);
-    document.getElementById("grandTotalVal").innerHTML = formatBDT(totals.grandTotal);
-    document.getElementById("checkoutPayableVal").innerHTML = formatBDT(totals.grandTotal);
+function showBag() {
+ let totals = getTotals();
+ document.getElementById("navCartCount").textContent = totals.qty;
+ if (totals.qty === 1) {
+ document.getElementById("bagItemsLabel").textContent = "1 ITEM";
+ } else {
+ document.getElementById("bagItemsLabel").textContent = totals.qty + " ITEMS";
+ }
+ if (bag.length === 0) {
+ emptyView.style.display = "block";
+ activeView.style.display = "none";
+ clearBtn.style.display = "none";
+ } else {
+ emptyView.style.display = "none";
+ activeView.style.display = "grid";
+ clearBtn.style.display = "inline-block";
+ showItems();
+ showSummary(totals);
+ }
 }
 
+// the picture, or a badge if the order has no image
+function makeThumb(item) {
+ let thumb = makeEl("div", "bag-item-thumb");
+ if (item.image) {
+ let img = document.createElement("img");
+ img.src = item.image;
+ img.alt = item.title;
+ thumb.appendChild(img);
+ } else {
+ let badge = makeEl("div", "custom-kit-badge");
+ badge.append("CUSTOM", document.createElement("br"), "STUDIO");
+ thumb.appendChild(badge);
+ }
+ return thumb;
+}
 
-// BAG ITEM CONTROLS
-function changeQty(index, delta) {
-    if (bag[index].isCustomOrder) {
-        return;
-    }
+// the checkbox for name and number, plus the two text boxes when it is ticked
+function makePrintBar(item, i) {
+ let bar = makeEl("div", "kit-print-bar");
+ let label = document.createElement("label");
+ let checkbox = document.createElement("input");
+ checkbox.type = "checkbox";
+ checkbox.checked = item.hasPrint;
+ checkbox.addEventListener("change", function () {
+ togglePrint(i);
+ });
+ label.appendChild(checkbox);
+ label.append(" Add Player Name & Number (+" + taka(printFee) + "/kit)");
+ bar.appendChild(label);
 
-    let nextQty = Number(bag[index].qty) + delta;
+ if (item.hasPrint) {
+ let box = makeEl("div", "print-inputs");
+ let nameInput = document.createElement("input");
+ nameInput.type = "text";
+ nameInput.maxLength = 14;
+ nameInput.placeholder = "PLAYER NAME";
+ nameInput.value = item.printName || "";
+ nameInput.addEventListener("input", function () {
+ updatePrint(i, "printName", nameInput.value);
+ });
+ let numberInput = document.createElement("input");
+ numberInput.type = "text";
+ numberInput.maxLength = 2;
+ numberInput.placeholder = "NO.";
+ numberInput.value = item.printNumber || "";
+ numberInput.addEventListener("input", function () {
+ updatePrint(i, "printNumber", numberInput.value);
+ });
+ box.appendChild(nameInput);
+ box.appendChild(numberInput);
+ bar.appendChild(box);
+ }
+ return bar;
+}
 
-    if (nextQty < 1) {
-        bag.splice(index, 1);
-    } else {
-        bag[index].qty = nextQty;
-    }
-    saveBag();
-    renderBag();
+// the - 1 + buttons
+function makeQtyBox(item, i) {
+ let minus = makeEl("button", "qty-btn", "-");
+ minus.type = "button";
+ minus.addEventListener("click", function () {
+ changeQty(i, -1);
+ });
+ let plus = makeEl("button", "qty-btn", "+");
+ plus.type = "button";
+ plus.addEventListener("click", function () {
+ changeQty(i, 1);
+ });
+ let box = makeEl("div", "qty-control");
+ box.appendChild(minus);
+ box.appendChild(makeEl("span", "qty-val", item.qty));
+ box.appendChild(plus);
+ return box;
+}
+
+function showItems() {
+ list.textContent = "";
+ for (let i = 0; i < bag.length; i++) {
+ let item = bag[i];
+ let rowTotal = Number(item.price) * Number(item.qty);
+
+ let middle;
+ let qtyBox;
+ if (item.isCustomOrder) {
+ middle = makeEl("div", "custom-roster-note");
+ middle.appendChild(makeEl("strong", "", "Squad:"));
+ middle.append(" " + item.roster);
+ qtyBox = makeEl("div", "qty-control");
+ qtyBox.appendChild(makeEl("span", "qty-val", item.qty + " pcs"));
+ } else {
+ if (item.hasPrint) {
+ rowTotal += printFee * Number(item.qty);
+ }
+ middle = makePrintBar(item, i);
+ qtyBox = makeQtyBox(item, i);
+ }
+
+ let meta = makeEl("p", "bag-item-meta");
+ meta.append("Size: ");
+ meta.appendChild(makeEl("strong", "", item.size));
+ meta.append(" \u2022 Unit: " + taka(item.price));
+
+ let info = document.createElement("div");
+ info.appendChild(makeEl("span", "bag-item-edition", item.edition));
+ info.appendChild(makeEl("h3", "bag-item-title", item.title));
+ info.appendChild(meta);
+
+ let removeBtn = makeEl("button", "remove-item-btn", "\u00D7");
+ removeBtn.type = "button";
+ removeBtn.addEventListener("click", function () {
+ removeItem(i);
+ });
+
+ let top = makeEl("div", "bag-item-top");
+ top.appendChild(info);
+ top.appendChild(removeBtn);
+
+ let bottom = makeEl("div", "bag-item-bottom");
+ bottom.appendChild(qtyBox);
+ bottom.appendChild(makeEl("div", "bag-item-price", taka(rowTotal)));
+
+ let body = makeEl("div", "bag-item-body");
+ body.appendChild(top);
+ body.appendChild(middle);
+ body.appendChild(bottom);
+
+ let card = makeEl("div", "bag-item-card");
+ card.appendChild(makeThumb(item));
+ card.appendChild(body);
+ list.appendChild(card);
+ }
+}
+
+function showSummary(totals) {
+ let meterText = document.getElementById("shippingMeterText");
+ let meterFill = document.getElementById("shippingMeterFill");
+ if (zone === "outside") {
+ meterText.textContent = "Outside Dhaka Express Courier - Flat " + taka(130);
+ meterFill.style.width = "100%";
+ } else if (totals.merch >= freeLimit) {
+ meterText.textContent = "FREE Inside Dhaka delivery unlocked!";
+ meterFill.style.width = "100%";
+ } else {
+ meterText.textContent = "Add " + taka(freeLimit - totals.merch) + " more for FREE Inside Dhaka delivery";
+ meterFill.style.width = (totals.merch / freeLimit) * 100 + "%";
+ }
+ document.getElementById("subtotalVal").textContent = taka(totals.subtotal);
+ document.getElementById("printTotalVal").textContent = taka(totals.printTotal);
+ document.getElementById("grandTotalVal").textContent = taka(totals.grand);
+ let deliveryVal = document.getElementById("deliveryVal");
+ if (totals.delivery === 0) {
+ deliveryVal.textContent = "FREE";
+ deliveryVal.classList.add("text-lime");
+ } else {
+ deliveryVal.textContent = taka(totals.delivery);
+ deliveryVal.classList.remove("text-lime");
+ }
+}
+
+function changeQty(index, change) {
+ let newQty = Number(bag[index].qty) + change;
+ if (newQty < 1) {
+ removeItem(index);
+ } else {
+ bag[index].qty = newQty;
+ saveBag();
+ showBag();
+ }
 }
 
 function removeItem(index) {
-    bag.splice(index, 1);
-    saveBag();
-    renderBag();
+ bag.splice(index, 1);
+ saveBag();
+ showBag();
 }
 
 function togglePrint(index) {
-    bag[index].hasPrint = !bag[index].hasPrint;
-    saveBag();
-    renderBag();
+ bag[index].hasPrint = !bag[index].hasPrint;
+ saveBag();
+ showBag();
 }
 
-function updatePrintField(index, field, value) {
-    bag[index][field] = value;
-    saveBag();
+function updatePrint(index, field, value) {
+ bag[index][field] = value.replace(/[<>"]/g, "");
+ saveBag();
 }
-
-document.getElementById("clearBagBtn").addEventListener("click", function () {
-    bag = [];
-    saveBag();
-    renderBag();
-});
-
-
-// DELIVERY ZONE
-let zoneTabs = document.querySelectorAll(".zone-tab");
-for (let i = 0; i < zoneTabs.length; i++) {
-    zoneTabs[i].addEventListener("click", function () {
-        for (let j = 0; j < zoneTabs.length; j++) {
-            zoneTabs[j].className = "zone-tab";
-        }
-        this.className = "zone-tab active";
-        deliveryZone = this.getAttribute("data-zone");
-        renderBag();
-    });
-}
-
-
-// CHECKOUT STEP TOGGLE AND PAYMENT
-document.getElementById("openCheckoutBtn").addEventListener("click", function () {
-    document.getElementById("summaryCard").style.display = "none";
-    document.getElementById("checkoutCard").style.display = "block";
-});
-
-document.getElementById("backToSummaryBtn").addEventListener("click", function () {
-    document.getElementById("checkoutCard").style.display = "none";
-    document.getElementById("summaryCard").style.display = "block";
-});
-
-let payOptions = document.querySelectorAll(".pay-option");
-for (let i = 0; i < payOptions.length; i++) {
-    payOptions[i].addEventListener("click", function () {
-        for (let j = 0; j < payOptions.length; j++) {
-            payOptions[j].className = "pay-option";
-        }
-        this.className = "pay-option active";
-        paymentMethod = this.getAttribute("data-pay");
-    });
-}
-
-
-// EXPRESS CHECKOUT FORM VALIDATION
-document.getElementById("checkoutForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    let nameInput = document.getElementById("buyerName");
-    let phoneInput = document.getElementById("buyerPhone");
-    let addressInput = document.getElementById("buyerAddress");
-
-    document.getElementById("nameError").innerHTML = "";
-    document.getElementById("phoneError").innerHTML = "";
-    document.getElementById("addressError").innerHTML = "";
-    nameInput.className = "";
-    phoneInput.className = "";
-    addressInput.className = "";
-
-    let isValid = true;
-
-    if (nameInput.value.trim().length < 2) {
-        nameInput.className = "errorBorder";
-        document.getElementById("nameError").innerHTML = "Please enter your full name.";
-        isValid = false;
-    }
-
-    let phoneVal = phoneInput.value.trim();
-    if (!/^01[3-9]\d{8}$/.test(phoneVal)) {
-        phoneInput.className = "errorBorder";
-        document.getElementById("phoneError").innerHTML = "Enter a valid 11-digit BD mobile number (01XXXXXXXXX).";
-        isValid = false;
-    }
-
-    if (addressInput.value.trim().length < 6) {
-        addressInput.className = "errorBorder";
-        document.getElementById("addressError").innerHTML = "Please enter your complete delivery address.";
-        isValid = false;
-    }
-
-    if (isValid) {
-        let totals = getTotals();
-        let orderNum = "#TS-" + Math.floor(1000 + Math.random() * 9000);
-
-        let existingOrders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-        let kitSummary = bag[0].title + " (" + bag[0].size + ")";
-        if (bag.length > 1) {
-            kitSummary += " + " + (bag.length - 1) + " more";
-        }
-        let printSummary = bag[0].hasPrint
-            ? (bag[0].printName || "CUSTOM") + " #" + (bag[0].printNumber || "0")
-            : (bag[0].isCustomOrder ? "Custom Team Roster" : "Standard Blank");
-
-        existingOrders.unshift({
-            id: orderNum.replace("#", ""),
-            customer: nameInput.value.trim(),
-            kit: kitSummary,
-            print: printSummary,
-            total: totals.grandTotal,
-            status: "Pending"
-        });
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(existingOrders));
-
-        document.getElementById("orderRefCode").innerHTML = orderNum;
-        document.getElementById("orderConfirmDetails").innerHTML =
-            "Thank you, " + nameInput.value.trim() + "! Your order of " + formatBDT(totals.grandTotal) +
-            " (" + paymentMethod + ") will be delivered to " + addressInput.value.trim() + ".";
-
-        bag = [];
-        saveBag();
-        document.getElementById("orderConfirmModal").style.display = "flex";
-    }
-});
-
-
-// INITIALIZE
-renderBag();
