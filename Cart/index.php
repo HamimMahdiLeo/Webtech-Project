@@ -1,3 +1,8 @@
+<?php
+session_start();
+$errors = $_SESSION["errors"] ?? [];
+unset($_SESSION["errors"]);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,23 +14,31 @@
 </head>
 <body>
  <header>
- <h2 class="logo"><a href="../Dashboard/index.html">THREADED<span> STORIES</span></a></h2>
+ <h2 class="logo"><a href="../../Rafi/dashboard.php">THREADED<span> STORIES</span></a></h2>
  <nav>
- <a href="../Dashboard/index.html#products">ALL JERSEYS</a>
- <a href="../Dashboard/index.html#products">WORLD CUP</a>
- <a href="../Dashboard/index.html#products">CLUB KITS</a>
- <a href="../Dashboard/index.html#products">RETRO</a>
- <a href="../Dashboard/index.html#products">TRENDING</a>
+ <a href="../../Rafi/dashboard.php#products">ALL JERSEYS</a>
+ <a href="../../Rafi/dashboard.php#products">WORLD CUP</a>
+ <a href="../../Rafi/dashboard.php#products">CLUB KITS</a>
+ <a href="../../Rafi/dashboard.php#products">RETRO</a>
+ <a href="../../Rafi/dashboard.php#products">TRENDING</a>
  <a href="../Custom Jersey Studio/index.html">CUSTOM STUDIO</a>
- <a href="../Admin/index.html">ADMIN</a>
+ <a href="../Admin/index.php">ADMIN</a>
  </nav>
  <div class="header-right">
- <a href="index.html" class="cart-pill">MY BAG<b id="navCartCount">0</b></a>
- <a href="../Sign Up/index.html" class="signin-link">SIGN IN</a>
+ <a href="index.php" class="cart-pill">MY BAG<b id="navCartCount">0</b></a>
+ <a href="../../Rafi/signin.html" class="signin-link">SIGN IN</a>
  </div>
  </header>
 
  <main class="bag-main">
+ <?php if (count($errors) > 0): ?>
+ <div class="bag-errors">
+ <?php foreach ($errors as $error): ?>
+ <p><?php echo htmlspecialchars($error); ?></p>
+ <?php endforeach; ?>
+ </div>
+ <?php endif; ?>
+
  <div class="bag-topbar">
  <div>
  <p class="bag-badge">MATCHDAY BAG</p>
@@ -39,9 +52,8 @@
 
  <div id="emptyBagView" class="empty-bag-box">
  <h2>YOUR BAG IS CURRENTLY EMPTY</h2>
- <p>Browse our 2026/27 national &amp; club kits or design a custom squad kit in the studio.</p>
  <div class="empty-bag-links">
- <a href="../Dashboard/index.html#products" class="btn-lime">BROWSE JERSEYS</a>
+ <a href="../../Rafi/dashboard.php#products" class="btn-lime">BROWSE JERSEYS</a>
  <a href="../Custom Jersey Studio/index.html" class="btn-outline">CUSTOM STUDIO</a>
  </div>
  </div>
@@ -55,15 +67,8 @@
  <span class="text-lime">BDT (&#2547;)</span>
  </div>
 
- <div class="shipping-meter">
- <p id="shippingMeterText">Add &#2547;2500 more for FREE Inside Dhaka delivery</p>
- <div class="meter-track">
- <div id="shippingMeterFill" class="meter-fill"></div>
- </div>
- </div>
-
  <div class="zone-switch">
- <button type="button" id="zoneDhaka" class="zone-tab active">INSIDE DHAKA (&#2547;70)</button>
+ <button type="button" id="zoneDhaka" class="zone-tab active">INSIDE DHAKA (FREE)</button>
  <button type="button" id="zoneOutside" class="zone-tab">OUTSIDE DHAKA (&#2547;130)</button>
  </div>
 
@@ -77,15 +82,19 @@
  </div>
  <div class="total-line">
  <span>Delivery Charge</span>
- <span id="deliveryVal">&#2547;70</span>
+ <span id="deliveryVal">FREE</span>
  </div>
  <div class="total-line grand-total">
  <span>TOTAL PAYABLE</span>
  <span id="grandTotalVal" class="text-lime">&#2547;0</span>
  </div>
 
- <a href="../Checkout/index.html" class="btn-lime-full">PROCEED TO CHECKOUT</a>
- <a href="../Dashboard/index.html#products" class="continue-link">&#8592; CONTINUE SHOPPING</a>
+ <form id="checkoutForm" method="POST" action="process.php">
+ <input type="hidden" name="bagData" id="bagData">
+ <input type="hidden" name="zone" id="zoneData">
+ <button type="submit" class="btn-lime-full">PROCEED TO CHECKOUT</button>
+ </form>
+ <a href="../../Rafi/dashboard.php#products" class="continue-link">&#8592; CONTINUE SHOPPING</a>
  </div>
  </div>
  </main>

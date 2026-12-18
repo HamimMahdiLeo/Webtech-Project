@@ -1,147 +1,21 @@
 <?php
 require_once "config.php";
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+session_start();
 
 $message = "";
 $active_module = "module1";
 
-// Keep the same tab after refresh
-if (isset($_GET["module"])) {
-    if ($_GET["module"] === "module2" || $_GET["module"] === "module3") {
-        $active_module = $_GET["module"];
-    }
+if (isset($_GET["module"]) && in_array($_GET["module"], ["module2", "module3"], true)) {
+    $active_module = $_GET["module"];
 }
 
-// Show the saved message only once
 if (isset($_SESSION["message"])) {
     $message = $_SESSION["message"];
     unset($_SESSION["message"]);
 }
 
-// If a form was submitted, save it
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $action = trim($_POST["action"]);
-
-    // 1. Update order status
-    if ($action === "cycle_status") {
-        $active_module = "module2";
-        $order_id = trim($_POST["order_id"]);
-        $current = trim($_POST["current_status"]);
-
-        if ($current === "Preparing") {
-            $next = "On its way";
-        } elseif ($current === "On its way") {
-            $next = "Delivered";
-        } else {
-            $next = "Preparing";
-        }
-
-        if ($next === "Delivered") {
-            $stmt = $conn->prepare("UPDATE orders SET status = ?, delivered_at = NOW() WHERE id = ?");
-        } else {
-            $stmt = $conn->prepare("UPDATE orders SET status = ? WHERE id = ?");
-        }
-        $stmt->bind_param("si", $next, $order_id);
-        $stmt->execute();
-        $stmt->close();
-    }
-
-    // 2. Assign delivery man
-    if ($action === "assign_rider") {
-        $active_module = "module2";
-        $order_id = trim($_POST["order_id"]);
-        $rider_id = trim($_POST["rider_id"]);
-
-        if ($rider_id === "0" || $rider_id === "") {
-            $message = "Please select a delivery man.";
-        } else {
-            $status = "On its way";
-            $stmt = $conn->prepare("UPDATE orders SET rider_id = ?, status = ? WHERE id = ?");
-            $stmt->bind_param("isi", $rider_id, $status, $order_id);
-            $stmt->execute();
-            $stmt->close();
-            $message = "Delivery man assigned successfully!";
-        }
-    }
-
-    // 3. Add new jersey
-    if ($action === "add_jersey") {
-        $active_module = "module3";
-        $team_name = trim($_POST["team_name"]);
-        $kit_type = trim($_POST["kit_type"]);
-        $caption = trim($_POST["caption"]);
-        $collection_tag = trim($_POST["collection_tag"]);
-        $price = trim($_POST["price"]);
-        $qty_s = (int) $_POST["qty_s"];
-        $qty_m = (int) $_POST["qty_m"];
-        $qty_l = (int) $_POST["qty_l"];
-        $qty_xl = (int) $_POST["qty_xl"];
-        $qty_xxl = (int) $_POST["qty_xxl"];
-        $total_units = $qty_s + $qty_m + $qty_l + $qty_xl + $qty_xxl;
-
-        $image_path = "";
-        if ($_FILES["jersey_image"]["error"] === 0) {
-            $file_name = time() . "_" . basename($_FILES["jersey_image"]["name"]);
-            if (move_uploaded_file($_FILES["jersey_image"]["tmp_name"], "uploads/" . $file_name)) {
-                $image_path = "Admin/uploads/" . $file_name;
-            }
-        }
-
-        if ($team_name === "" || $total_units < 1 || $price === "" || $image_path === "") {
-            $message = "Team name, quantity, price, and image are all required.";
-        } else {
-            $stmt = $conn->prepare("INSERT INTO jerseys (team_name, kit_type, caption, collection_tag, price, qty_s, qty_m, qty_l, qty_xl, qty_xxl, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("ssssdiiiiis", $team_name, $kit_type, $caption, $collection_tag, $price, $qty_s, $qty_m, $qty_l, $qty_xl, $qty_xxl, $image_path);
-            $stmt->execute();
-            $stmt->close();
-            $message = "Jersey added to stock!";
-        }
-    }
-
-    // 4. Restock low sizes (+10)
-    if ($action === "restock_jersey") {
-        $active_module = "module3";
-        $jersey_id = trim($_POST["jersey_id"]);
-
-        $stmt = $conn->prepare("UPDATE jerseys SET
-            qty_s = IF(qty_s <= 4, qty_s + 10, qty_s),
-            qty_m = IF(qty_m <= 4, qty_m + 10, qty_m),
-            qty_l = IF(qty_l <= 4, qty_l + 10, qty_l),
-            qty_xl = IF(qty_xl <= 4, qty_xl + 10, qty_xl),
-            qty_xxl = IF(qty_xxl <= 4, qty_xxl + 10, qty_xxl)
-            WHERE id = ?");
-        $stmt->bind_param("i", $jersey_id);
-        $stmt->execute();
-        $stmt->close();
-    }
-
-    // 5. Delete jersey
-    if ($action === "delete_jersey") {
-        $active_module = "module3";
-        $jersey_id = trim($_POST["jersey_id"]);
-
-        $stmt = $conn->prepare("DELETE FROM jerseys WHERE id = ?");
-        $stmt->bind_param("i", $jersey_id);
-        $stmt->execute();
-        $stmt->close();
-    }
-
-    // Redirect so refresh does not submit the form again
-    $_SESSION["message"] = $message;
-    header("Location: " . $_SERVER["PHP_SELF"] . "?module=" . $active_module);
-    exit;
-}
-
-// Sales reports
+// Sales reports (delivered orders only)
 $total_revenue = 0;
-$result = $conn->query("SELECT total FROM orders WHERE status = 'Delivered'");
-while ($row = $result->fetch_assoc()) {
-    $total_revenue += $row["total"];
-}
-
 $completed_kits = 0;
 $categories = [
     "WORLD CUP COLLECTION" => 0,
@@ -149,11 +23,15 @@ $categories = [
     "TRENDING" => 0,
     "RETRO" => 0
 ];
-$result = $conn->query("SELECT oi.category, oi.unit_price, oi.quantity FROM order_items oi JOIN orders o ON oi.order_id = o.id WHERE o.status = 'Delivered'");
+$result = $conn->query("SELECT jc.collection, co.price
+    FROM customer_order co
+    JOIN order_track ot ON ot.order_id = co.order_id AND ot.status = 'Delivered'
+    LEFT JOIN (SELECT kit_name, MIN(collection) AS collection FROM jersey_catalogue GROUP BY kit_name) jc ON jc.kit_name = co.kit_name");
 while ($row = $result->fetch_assoc()) {
-    $completed_kits += $row["quantity"];
-    if (isset($categories[$row["category"]])) {
-        $categories[$row["category"]] += $row["unit_price"] * $row["quantity"];
+    $total_revenue += $row["price"];
+    $completed_kits++;
+    if (isset($categories[$row["collection"]])) {
+        $categories[$row["collection"]] += $row["price"];
     }
 }
 $category_names = [
@@ -165,17 +43,23 @@ $category_names = [
 $category_sum = array_sum($categories);
 
 $payments = ["COD" => 0, "bKash" => 0, "Nagad" => 0];
-$result = $conn->query("SELECT payment_method, total FROM orders");
+$result = $conn->query("SELECT method, amount FROM payment");
 while ($row = $result->fetch_assoc()) {
-    if (isset($payments[$row["payment_method"]])) {
-        $payments[$row["payment_method"]] += $row["total"];
+    if (isset($payments[$row["method"]])) {
+        $payments[$row["method"]] += $row["amount"];
     }
 }
 
 // Orders, delivery men and stock
-$orders = $conn->query("SELECT o.id, o.order_code, o.customer_name, o.address, o.total, o.status, o.rider_id, oi.jersey_title, oi.size, oi.print_name, oi.print_number FROM orders o LEFT JOIN order_items oi ON o.id = oi.order_id ORDER BY o.id DESC")->fetch_all(MYSQLI_ASSOC);
-$riders = $conn->query("SELECT id, full_name FROM delivery_man ORDER BY full_name ASC")->fetch_all(MYSQLI_ASSOC);
-$stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQLI_ASSOC);
+$orders = $conn->query("SELECT co.order_id, co.cust_name, co.address, co.kit_name, co.size, co.name_print, co.price,
+        COALESCE(ot.status, 'Preparing') AS status, ot.dm_id
+    FROM customer_order co
+    LEFT JOIN order_track ot ON ot.order_id = co.order_id
+    ORDER BY co.order_id DESC")->fetch_all(MYSQLI_ASSOC);
+$riders = $conn->query("SELECT dm_id, deliman_name FROM delivery_man ORDER BY deliman_name ASC")->fetch_all(MYSQLI_ASSOC);
+$stock = $conn->query("SELECT * FROM jersey_catalogue ORDER BY jersey_id DESC")->fetch_all(MYSQLI_ASSOC);
+
+$conn->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -202,7 +86,7 @@ $stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQL
         <button type="button" id="btnModule2" class="nav-btn <?php if ($active_module === 'module2') { echo 'active'; } ?>" onclick="showModule('module2', 'btnModule2')">2. Orders (<span id="orderCount"><?php echo count($orders); ?></span>)</button>
         <button type="button" id="btnModule3" class="nav-btn <?php if ($active_module === 'module3') { echo 'active'; } ?>" onclick="showModule('module3', 'btnModule3')">3. Add Jerseys to Stock</button>
 
-        <a href="../Dashboard/index.html" class="exit-link">&larr; Exit Admin</a>
+        <a href="../../Rafi/dashboard.php" class="exit-link">&larr; Exit Admin</a>
     </aside>
 
     <main class="main">
@@ -286,36 +170,30 @@ $stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQL
                                 $badgeClass = "done";
                             }
 
-                            $printText = "-";
-                            if ($ord["print_name"]) {
-                                $printText = $ord["print_name"];
-                                if ($ord["print_number"] !== null && $ord["print_number"] !== "") {
-                                    $printText .= " #" . $ord["print_number"];
-                                }
-                            }
+                            $printText = $ord["name_print"] ? $ord["name_print"] : "-";
                             ?>
                             <tr>
-                                <td class="ord-id"><?php echo htmlspecialchars($ord["order_code"]); ?></td>
-                                <td><?php echo htmlspecialchars($ord["customer_name"] . " (" . $ord["address"] . ")"); ?></td>
-                                <td><?php echo htmlspecialchars($ord["jersey_title"] . " (" . $ord["size"] . ")"); ?></td>
+                                <td class="ord-id">#<?php echo $ord["order_id"]; ?></td>
+                                <td><?php echo htmlspecialchars($ord["cust_name"] . " (" . $ord["address"] . ")"); ?></td>
+                                <td><?php echo htmlspecialchars($ord["kit_name"] . " (" . $ord["size"] . ")"); ?></td>
                                 <td><?php echo htmlspecialchars($printText); ?></td>
-                                <td>&#2547;<?php echo number_format($ord["total"]); ?></td>
+                                <td>&#2547;<?php echo number_format($ord["price"]); ?></td>
                                 <td>
-                                    <form method="POST">
+                                    <form method="POST" action="process.php">
                                         <input type="hidden" name="action" value="cycle_status">
-                                        <input type="hidden" name="order_id" value="<?php echo $ord["id"]; ?>">
+                                        <input type="hidden" name="order_id" value="<?php echo $ord["order_id"]; ?>">
                                         <input type="hidden" name="current_status" value="<?php echo htmlspecialchars($ord["status"]); ?>">
                                         <button type="submit" class="badge <?php echo $badgeClass; ?>"><?php echo htmlspecialchars($ord["status"]); ?></button>
                                     </form>
                                 </td>
                                 <td>
-                                    <form method="POST" class="assign-form">
+                                    <form method="POST" action="process.php" class="assign-form">
                                         <input type="hidden" name="action" value="assign_rider">
-                                        <input type="hidden" name="order_id" value="<?php echo $ord["id"]; ?>">
+                                        <input type="hidden" name="order_id" value="<?php echo $ord["order_id"]; ?>">
                                         <select name="rider_id" class="rider-select">
                                             <option value="0">Select</option>
                                             <?php foreach ($riders as $r): ?>
-                                                <option value="<?php echo $r["id"]; ?>" <?php if ($ord["rider_id"] == $r["id"]) { echo "selected"; } ?>><?php echo htmlspecialchars($r["full_name"]); ?></option>
+                                                <option value="<?php echo $r["dm_id"]; ?>" <?php if ($ord["dm_id"] == $r["dm_id"]) { echo "selected"; } ?>><?php echo htmlspecialchars($r["deliman_name"]); ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                         <button type="submit" class="badge done">Assign</button>
@@ -337,12 +215,12 @@ $stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQL
                 <div class="panel">
                     <h3>Add New Jersey</h3>
 
-                    <form id="addJerseyForm" method="POST" enctype="multipart/form-data" autocomplete="off" novalidate>
+                    <form id="addJerseyForm" method="POST" action="process.php" enctype="multipart/form-data" autocomplete="off" novalidate>
                         <input type="hidden" name="action" value="add_jersey">
 
                         <div class="form-group">
                             <label for="kitName">Team Name</label>
-                            <input type="text" id="kitName" name="team_name" placeholder="e.g. Brazil 26/27">
+                            <input type="text" id="kitName" name="kit_name" placeholder="e.g. Brazil 26/27">
                             <span class="error" id="kitNameError"></span>
                         </div>
 
@@ -360,11 +238,11 @@ $stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQL
                         <div class="form-group">
                             <label>Quantity per Size</label>
                             <div class="size-grid">
-                                <div><small>S</small><input type="number" id="qtyS" name="qty_s" min="0" value="0"></div>
-                                <div><small>M</small><input type="number" id="qtyM" name="qty_m" min="0" value="0"></div>
-                                <div><small>L</small><input type="number" id="qtyL" name="qty_l" min="0" value="0"></div>
-                                <div><small>XL</small><input type="number" id="qtyXL" name="qty_xl" min="0" value="0"></div>
-                                <div><small>XXL</small><input type="number" id="qtyXXL" name="qty_xxl" min="0" value="0"></div>
+                                <div><small>S</small><input type="number" id="qtyS" name="qtys" min="0" value="0"></div>
+                                <div><small>M</small><input type="number" id="qtyM" name="qtym" min="0" value="0"></div>
+                                <div><small>L</small><input type="number" id="qtyL" name="qtyl" min="0" value="0"></div>
+                                <div><small>XL</small><input type="number" id="qtyXL" name="qtyxl" min="0" value="0"></div>
+                                <div><small>XXL</small><input type="number" id="qtyXXL" name="qtyxxl" min="0" value="0"></div>
                             </div>
                             <span class="error" id="qtyError"></span>
                         </div>
@@ -382,7 +260,7 @@ $stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQL
 
                         <div class="form-group">
                             <label for="kitTag">Collection Tag</label>
-                            <select id="kitTag" name="collection_tag">
+                            <select id="kitTag" name="collection">
                                 <option value="WORLD CUP COLLECTION">WORLD CUP</option>
                                 <option value="CLUB COLLECTION">CLUB KITS</option>
                                 <option value="RETRO">RETRO</option>
@@ -411,27 +289,27 @@ $stock = $conn->query("SELECT * FROM jerseys ORDER BY id DESC")->fetch_all(MYSQL
 
                     <?php foreach ($stock as $item): ?>
                         <?php
-                        $sizes = [$item["qty_s"], $item["qty_m"], $item["qty_l"], $item["qty_xl"], $item["qty_xxl"]];
+                        $sizes = [$item["qtys"], $item["qtym"], $item["qtyl"], $item["qtyxl"], $item["qtyxxl"]];
                         $total = array_sum($sizes);
                         $isLow = min($sizes) <= 4;
                         ?>
                         <div class="stock-row">
                             <div class="name">
-                                <?php echo htmlspecialchars($item["team_name"] . " (" . $item["kit_type"] . ")"); ?> &mdash; &#2547;<?php echo number_format($item["price"]); ?>
+                                <?php echo htmlspecialchars($item["kit_name"] . " (" . $item["kit_type"] . ")"); ?> &mdash; &#2547;<?php echo number_format($item["price"]); ?>
                                 <small class="<?php if ($isLow) { echo 'low'; } ?>">
-                                    S:<?php echo $item["qty_s"]; ?> | M:<?php echo $item["qty_m"]; ?> | L:<?php echo $item["qty_l"]; ?> | XL:<?php echo $item["qty_xl"]; ?> | XXL:<?php echo $item["qty_xxl"]; ?> (Total: <?php echo $total; ?>)
+                                    S:<?php echo $item["qtys"]; ?> | M:<?php echo $item["qtym"]; ?> | L:<?php echo $item["qtyl"]; ?> | XL:<?php echo $item["qtyxl"]; ?> | XXL:<?php echo $item["qtyxxl"]; ?> (Total: <?php echo $total; ?>)
                                 </small>
                             </div>
                             <?php if ($isLow): ?>
-                                <form method="POST">
+                                <form method="POST" action="process.php">
                                     <input type="hidden" name="action" value="restock_jersey">
-                                    <input type="hidden" name="jersey_id" value="<?php echo $item["id"]; ?>">
+                                    <input type="hidden" name="jersey_id" value="<?php echo $item["jersey_id"]; ?>">
                                     <button type="submit">Restock +10</button>
                                 </form>
                             <?php endif; ?>
-                            <form method="POST">
+                            <form method="POST" action="process.php">
                                 <input type="hidden" name="action" value="delete_jersey">
-                                <input type="hidden" name="jersey_id" value="<?php echo $item["id"]; ?>">
+                                <input type="hidden" name="jersey_id" value="<?php echo $item["jersey_id"]; ?>">
                                 <button type="submit" class="del-btn">Delete</button>
                             </form>
                         </div>

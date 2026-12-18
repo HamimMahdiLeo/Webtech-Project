@@ -1,7 +1,6 @@
 const bagKey = "threadedStoriesBag";
 const zoneKey = "threadedStoriesZone";
 const printFee = 250;
-const freeLimit = 2500;
 let bag = [];
 let zone = "dhaka";
 
@@ -22,6 +21,15 @@ clearBtn.addEventListener("click", function () {
  bag = [];
  saveBag();
  showBag();
+});
+
+document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+ if (bag.length === 0) {
+ e.preventDefault();
+ return;
+ }
+ document.getElementById("bagData").value = JSON.stringify(bag);
+ document.getElementById("zoneData").value = zone;
 });
 
 loadBag();
@@ -86,12 +94,8 @@ function getTotals() {
  }
  let merch = subtotal + printTotal;
  let delivery = 0;
- if (merch > 0) {
- if (zone === "outside") {
+ if (merch > 0 && zone === "outside") {
  delivery = 130;
- } else if (merch < freeLimit) {
- delivery = 70;
- }
  }
  return {
  subtotal: subtotal,
@@ -257,18 +261,6 @@ function showItems() {
 }
 
 function showSummary(totals) {
- let meterText = document.getElementById("shippingMeterText");
- let meterFill = document.getElementById("shippingMeterFill");
- if (zone === "outside") {
- meterText.textContent = "Outside Dhaka Express Courier - Flat " + taka(130);
- meterFill.style.width = "100%";
- } else if (totals.merch >= freeLimit) {
- meterText.textContent = "FREE Inside Dhaka delivery unlocked!";
- meterFill.style.width = "100%";
- } else {
- meterText.textContent = "Add " + taka(freeLimit - totals.merch) + " more for FREE Inside Dhaka delivery";
- meterFill.style.width = (totals.merch / freeLimit) * 100 + "%";
- }
  document.getElementById("subtotalVal").textContent = taka(totals.subtotal);
  document.getElementById("printTotalVal").textContent = taka(totals.printTotal);
  document.getElementById("grandTotalVal").textContent = taka(totals.grand);
