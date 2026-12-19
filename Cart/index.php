@@ -2,6 +2,7 @@
 session_start();
 $errors = $_SESSION["errors"] ?? [];
 unset($_SESSION["errors"]);
+$userRole = $_SESSION["role"] ?? "";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,12 +22,20 @@ unset($_SESSION["errors"]);
  <a href="../../Rafi/dashboard.php#products">CLUB KITS</a>
  <a href="../../Rafi/dashboard.php#products">RETRO</a>
  <a href="../../Rafi/dashboard.php#products">TRENDING</a>
- <a href="../Custom Jersey Studio/index.html">CUSTOM STUDIO</a>
+ <a href="../../Abrar/custom_jersey_php_validation/index.php">CUSTOM STUDIO</a>
+ <?php if ($userRole === "admin"): ?>
  <a href="../Admin/index.php">ADMIN</a>
+ <?php elseif ($userRole === "delivery_man"): ?>
+ <a href="../../Sajib/rider_php_validation/index.php">DELIVERY</a>
+ <?php endif; ?>
  </nav>
  <div class="header-right">
  <a href="index.php" class="cart-pill">MY BAG<b id="navCartCount">0</b></a>
+ <?php if ($userRole !== ""): ?>
+ <a href="../../Rafi/logout.php" class="signin-link">LOGOUT</a>
+ <?php else: ?>
  <a href="../../Rafi/signin.html" class="signin-link">SIGN IN</a>
+ <?php endif; ?>
  </div>
  </header>
 
@@ -54,7 +63,7 @@ unset($_SESSION["errors"]);
  <h2>YOUR BAG IS CURRENTLY EMPTY</h2>
  <div class="empty-bag-links">
  <a href="../../Rafi/dashboard.php#products" class="btn-lime">BROWSE JERSEYS</a>
- <a href="../Custom Jersey Studio/index.html" class="btn-outline">CUSTOM STUDIO</a>
+ <a href="../../Abrar/custom_jersey_php_validation/index.php" class="btn-outline">CUSTOM STUDIO</a>
  </div>
  </div>
 

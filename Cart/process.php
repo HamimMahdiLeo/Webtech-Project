@@ -146,5 +146,12 @@ $_SESSION["checkout"] = [
     "grand_total" => $merch + $delivery
 ];
 
+// Require login before proceeding to payment
+if (!isset($_SESSION["role"])) {
+    $_SESSION["redirect_after_login"] = "../Me/Cart/success.php";
+    header("Location: ../../Rafi/signin.html");
+    exit();
+}
+
 header("Location: success.php");
 exit();

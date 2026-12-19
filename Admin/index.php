@@ -2,6 +2,11 @@
 require_once "config.php";
 session_start();
 
+if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "admin") {
+    header("Location: ../../Rafi/signin.html");
+    exit();
+}
+
 $message = "";
 $active_module = "module1";
 
@@ -87,6 +92,7 @@ $conn->close();
         <button type="button" id="btnModule3" class="nav-btn <?php if ($active_module === 'module3') { echo 'active'; } ?>" onclick="showModule('module3', 'btnModule3')">3. Add Jerseys to Stock</button>
 
         <a href="../../Rafi/dashboard.php" class="exit-link">&larr; Exit Admin</a>
+        <a href="../../Rafi/logout.php" class="exit-link" style="margin-top: 8px;">Logout</a>
     </aside>
 
     <main class="main">
