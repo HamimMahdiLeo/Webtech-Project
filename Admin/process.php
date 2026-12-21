@@ -41,7 +41,16 @@ if ($action === "cycle_status") {
     $order_id = (int) ($_POST["order_id"] ?? 0);
     $rider_id = (int) ($_POST["rider_id"] ?? 0);
 
-    if ($rider_id === 0) {
+    $check = $conn->prepare("SELECT status FROM order_track WHERE order_id = ?");
+    $check->bind_param("i", $order_id);
+    $check->execute();
+    $res = $check->get_result()->fetch_assoc();
+    $check->close();
+
+    if ($res && $res["status"] === "Delivered") {
+        $message = "Order is already delivered.";
+        $success = false;
+    } elseif ($rider_id === 0) {
         $message = "Please select a delivery man.";
         $success = false;
     } else {

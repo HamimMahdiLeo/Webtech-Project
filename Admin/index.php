@@ -31,7 +31,7 @@ $categories = [
 $result = $conn->query("SELECT jc.collection, co.price
     FROM customer_order co
     JOIN order_track ot ON ot.order_id = co.order_id AND ot.status = 'Delivered'
-    LEFT JOIN (SELECT kit_name, MIN(collection) AS collection FROM jersey_catalogue GROUP BY kit_name) jc ON jc.kit_name = co.kit_name");
+    LEFT JOIN (SELECT CONCAT(kit_name, ' (', kit_type, ')') AS full_name, MIN(collection) AS collection FROM jersey_catalogue GROUP BY kit_name, kit_type) jc ON jc.full_name = co.kit_name");
 while ($row = $result->fetch_assoc()) {
     $total_revenue += $row["price"];
     $completed_kits++;
@@ -57,9 +57,10 @@ while ($row = $result->fetch_assoc()) {
 
 // Orders, delivery men and stock
 $orders = $conn->query("SELECT co.order_id, co.cust_name, co.address, co.kit_name, co.size, co.name_print, co.price,
-        COALESCE(ot.status, 'Preparing') AS status, ot.dm_id
+        COALESCE(ot.status, 'Preparing') AS status, ot.dm_id, dm.deliman_name
     FROM customer_order co
     LEFT JOIN order_track ot ON ot.order_id = co.order_id
+    LEFT JOIN delivery_man dm ON dm.dm_id = ot.dm_id
     ORDER BY co.order_id DESC")->fetch_all(MYSQLI_ASSOC);
 $riders = $conn->query("SELECT dm_id, deliman_name FROM delivery_man ORDER BY deliman_name ASC")->fetch_all(MYSQLI_ASSOC);
 $stock = $conn->query("SELECT * FROM jersey_catalogue ORDER BY jersey_id DESC")->fetch_all(MYSQLI_ASSOC);
@@ -91,7 +92,7 @@ $conn->close();
         <button type="button" id="btnModule2" class="nav-btn <?php if ($active_module === 'module2') { echo 'active'; } ?>" onclick="showModule('module2', 'btnModule2')">2. Orders (<span id="orderCount"><?php echo count($orders); ?></span>)</button>
         <button type="button" id="btnModule3" class="nav-btn <?php if ($active_module === 'module3') { echo 'active'; } ?>" onclick="showModule('module3', 'btnModule3')">3. Add Jerseys to Stock</button>
 
-        <a href="../../Rafi/dashboard.php" class="exit-link">&larr; Exit Admin</a>
+        <a href="../../Rafi/dashboard.php" class="exit-link">Home</a>
         <a href="../../Rafi/logout.php" class="exit-link" style="margin-top: 8px;">Logout</a>
     </aside>
 
@@ -193,17 +194,21 @@ $conn->close();
                                     </form>
                                 </td>
                                 <td>
-                                    <form method="POST" action="process.php" class="assign-form">
-                                        <input type="hidden" name="action" value="assign_rider">
-                                        <input type="hidden" name="order_id" value="<?php echo $ord["order_id"]; ?>">
-                                        <select name="rider_id" class="rider-select">
-                                            <option value="0">Select</option>
-                                            <?php foreach ($riders as $r): ?>
-                                                <option value="<?php echo $r["dm_id"]; ?>" <?php if ($ord["dm_id"] == $r["dm_id"]) { echo "selected"; } ?>><?php echo htmlspecialchars($r["deliman_name"]); ?></option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                        <button type="submit" class="badge done">Assign</button>
-                                    </form>
+                                    <?php if ($ord["status"] === "Delivered"): ?>
+                                        <?php echo htmlspecialchars($ord["deliman_name"] ? $ord["deliman_name"] : "-"); ?>
+                                    <?php else: ?>
+                                        <form method="POST" action="process.php" class="assign-form">
+                                            <input type="hidden" name="action" value="assign_rider">
+                                            <input type="hidden" name="order_id" value="<?php echo $ord["order_id"]; ?>">
+                                            <select name="rider_id" class="rider-select">
+                                                <option value="0">Select</option>
+                                                <?php foreach ($riders as $r): ?>
+                                                    <option value="<?php echo $r["dm_id"]; ?>" <?php if ($ord["dm_id"] == $r["dm_id"]) { echo "selected"; } ?>><?php echo htmlspecialchars($r["deliman_name"]); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <button type="submit" class="badge done">Assign</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
