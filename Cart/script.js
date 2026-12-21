@@ -1,6 +1,6 @@
 const bagKey = "threadedStoriesBag";
 const zoneKey = "threadedStoriesZone";
-const printFee = 250;
+const printFee = 100;
 let bag = [];
 let zone = "dhaka";
 
@@ -183,25 +183,6 @@ function makePrintBar(item, i) {
  return bar;
 }
 
-// the - 1 + buttons
-function makeQtyBox(item, i) {
- let minus = makeEl("button", "qty-btn", "-");
- minus.type = "button";
- minus.addEventListener("click", function () {
- changeQty(i, -1);
- });
- let plus = makeEl("button", "qty-btn", "+");
- plus.type = "button";
- plus.addEventListener("click", function () {
- changeQty(i, 1);
- });
- let box = makeEl("div", "qty-control");
- box.appendChild(minus);
- box.appendChild(makeEl("span", "qty-val", item.qty));
- box.appendChild(plus);
- return box;
-}
-
 function showItems() {
  list.textContent = "";
  for (let i = 0; i < bag.length; i++) {
@@ -221,7 +202,8 @@ function showItems() {
  rowTotal += printFee * Number(item.qty);
  }
  middle = makePrintBar(item, i);
- qtyBox = makeQtyBox(item, i);
+ qtyBox = makeEl("div", "qty-control");
+ qtyBox.appendChild(makeEl("span", "qty-val", item.qty + " pcs"));
  }
 
  let meta = makeEl("p", "bag-item-meta");
@@ -271,17 +253,6 @@ function showSummary(totals) {
  } else {
  deliveryVal.textContent = taka(totals.delivery);
  deliveryVal.classList.remove("text-lime");
- }
-}
-
-function changeQty(index, change) {
- let newQty = Number(bag[index].qty) + change;
- if (newQty < 1) {
- removeItem(index);
- } else {
- bag[index].qty = newQty;
- saveBag();
- showBag();
  }
 }
 

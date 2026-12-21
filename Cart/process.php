@@ -7,7 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
-$printFee = 250;
+$printFee = 100;
 $errors = [];
 
 $zone = $_POST["zone"] ?? "";
@@ -36,14 +36,27 @@ if (count($errors) == 0) {
         $qty = (int) ($item["qty"] ?? 0);
         $size = strtoupper(trim($item["size"] ?? ""));
 
-        if ($qty < 1 || $qty > 20) {
-            $errors[] = "$label: quantity must be between 1 and 20.";
-            continue;
-        }
-
-        // Custom studio orders: basic checks only
+        // Custom studio orders: no 20-piece cap, verify price from DB if id exists
         if (!empty($item["isCustomOrder"])) {
-            $price = (float) ($item["price"] ?? 0);
+            if ($qty < 1) {
+                $errors[] = "$label: quantity must be at least 1.";
+                continue;
+            }
+            $customId = (int) ($item["id"] ?? 0);
+            if ($customId > 0) {
+                $cStmt = $conn->prepare("SELECT price FROM custom_jersey WHERE id = ?");
+                $cStmt->bind_param("i", $customId);
+                $cStmt->execute();
+                $customRow = $cStmt->get_result()->fetch_assoc();
+                $cStmt->close();
+                if (!$customRow) {
+                    $errors[] = "$label: invalid custom order.";
+                    continue;
+                }
+                $price = (float) $customRow["price"];
+            } else {
+                $price = (float) ($item["price"] ?? 0);
+            }
             if ($price <= 0 || $size === "") {
                 $errors[] = "$label: invalid custom order.";
                 continue;
@@ -58,6 +71,11 @@ if (count($errors) == 0) {
                 "print_number" => null
             ];
             $subtotal += $price * $qty;
+            continue;
+        }
+
+        if ($qty < 1 || $qty > 20) {
+            $errors[] = "$label: quantity must be between 1 and 20.";
             continue;
         }
 
