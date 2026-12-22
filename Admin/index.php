@@ -92,7 +92,7 @@ $conn->close();
         <button type="button" id="btnModule2" class="nav-btn <?php if ($active_module === 'module2') { echo 'active'; } ?>" onclick="showModule('module2', 'btnModule2')">2. Orders (<span id="orderCount"><?php echo count($orders); ?></span>)</button>
         <button type="button" id="btnModule3" class="nav-btn <?php if ($active_module === 'module3') { echo 'active'; } ?>" onclick="showModule('module3', 'btnModule3')">3. Add Jerseys to Stock</button>
 
-        <a href="../../Rafi/dashboard.php" class="exit-link">Home</a>
+        <a href="../../Rafi/index.php" class="exit-link">Home</a>
         <a href="../../Rafi/logout.php" class="exit-link" style="margin-top: 8px;">Logout</a>
     </aside>
 

@@ -15,14 +15,15 @@ $userRole = $_SESSION["role"] ?? "";
 </head>
 <body>
  <header>
- <h2 class="logo"><a href="../../Rafi/dashboard.php">THREADED<span> STORIES</span></a></h2>
+ <h2 class="logo"><a href="../../Rafi/index.php">THREADED<span> STORIES</span></a></h2>
  <nav>
- <a href="../../Rafi/dashboard.php#products">ALL JERSEYS</a>
- <a href="../../Rafi/dashboard.php#products">WORLD CUP</a>
- <a href="../../Rafi/dashboard.php#products">CLUB KITS</a>
- <a href="../../Rafi/dashboard.php#products">RETRO</a>
- <a href="../../Rafi/dashboard.php#products">TRENDING</a>
+ <a href="../../Rafi/index.php#products">ALL JERSEYS</a>
+ <a href="../../Rafi/index.php#products">WORLD CUP</a>
+ <a href="../../Rafi/index.php#products">CLUB KITS</a>
+ <a href="../../Rafi/index.php#products">RETRO</a>
+ <a href="../../Rafi/index.php#products">TRENDING</a>
  <a href="../../Abrar/custom_jersey_php_validation/index.php">CUSTOM STUDIO</a>
+ <a href="../../Abrar/order_tracking_php_validation/index.php">TRACK ORDER</a>
  <?php if ($userRole === "admin"): ?>
  <a href="../Admin/index.php">ADMIN</a>
  <?php elseif ($userRole === "delivery_man"): ?>
@@ -62,7 +63,7 @@ $userRole = $_SESSION["role"] ?? "";
  <div id="emptyBagView" class="empty-bag-box">
  <h2>YOUR BAG IS CURRENTLY EMPTY</h2>
  <div class="empty-bag-links">
- <a href="../../Rafi/dashboard.php#products" class="btn-lime">BROWSE JERSEYS</a>
+ <a href="../../Rafi/index.php#products" class="btn-lime">BROWSE JERSEYS</a>
  <a href="../../Abrar/custom_jersey_php_validation/index.php" class="btn-outline">CUSTOM STUDIO</a>
  </div>
  </div>
@@ -103,7 +104,7 @@ $userRole = $_SESSION["role"] ?? "";
  <input type="hidden" name="zone" id="zoneData">
  <button type="submit" class="btn-lime-full">PROCEED TO CHECKOUT</button>
  </form>
- <a href="../../Rafi/dashboard.php#products" class="continue-link">&#8592; CONTINUE SHOPPING</a>
+ <a href="../../Rafi/index.php#products" class="continue-link">&#8592; CONTINUE SHOPPING</a>
  </div>
  </div>
  </main>
