@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Sign Up | Threaded Stories</title>
+  <link rel="stylesheet" href="style/mystyle.css">
+</head>
+<body class="login-page">
+
+  <!-- Header -->
+  <header class="login-header">
+    <a href="../Rafi/index.php" class="home-btn">HOME</a>
+  </header>
+
+  <!-- Sign Up Form -->
+  <section class="login-container">
+    <div class="login-card">
+      <p class="season">JOIN THE LEGACY</p>
+      <h1>Customer Sign Up</h1>
+      <p class="login-desc">Sign up to create your account and wear your story.</p>
+
+      <form id="signUpForm" action="signup.php" method="POST">
+       <!-- to send data into the php file post method -->
+      
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="fullName" placeholder="Enter your full fucking name">
+          <small id="nameError" class="error"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="text" id="email" name="email" placeholder="name@example.com">
+          <small id="emailError" class="error"></small>
+        </div>
+
+
+        <!-- <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="text" id="phone" name="phone" placeholder="01XXXXXXXXX">
+        <small id="phoneError" class="error"></small>
+      </div> -->
+
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Create a password">
+          <small id="passwordError" class="error"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password">
+          <small id="confirmPasswordError" class="error"></small>
+        </div>
+
+        <div class="remember">
+          <label>
+            <input type="checkbox" id="terms" name="terms" value="yes"> I agree to the Terms &amp; Conditions
+          </label>
+          <small id="termsError" class="error"></small>
+        </div>
+
+        <button type="submit" class="login-btn">SIGN UP</button>
+        <p id="signUpMessage" class="login-message"></p>
+      </form>
+
+      <p class="signup-text">
+        Already have an account? <a href="signin.html">Sign In</a>
+      </p>
+    </div>
+  </section>
+
+  <script src="validup.js"></script>
+</body>
+</html>

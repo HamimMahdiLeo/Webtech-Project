@@ -1,0 +1,234 @@
+/* Updated CSS: dark and lime signup design based on the provided reference image.
+   PHP, HTML, JavaScript, form fields, names, and validation remain unchanged. */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #090909;
+    color: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 16px;
+}
+
+/* Main signup card */
+.signup-container {
+    width: 100%;
+    max-width: 455px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 7px;
+    padding: 32px 30px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+}
+
+/* The reference design starts directly with TEAM ACCESS */
+.header,
+hr {
+    display: none;
+}
+
+/* Heading area */
+.small-title,
+.section-title {
+    color: #c8f500;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+}
+
+.intro h1 {
+    color: #f7f7f7;
+    font-size: 29px;
+    line-height: 1.2;
+    margin: 10px 0 9px;
+    letter-spacing: -0.5px;
+}
+
+.description {
+    color: #a5a5a5;
+    font-size: 12px;
+    line-height: 1.55;
+    margin-bottom: 27px;
+}
+
+/* Form section headings */
+.section-title {
+    color: #c8f500;
+    font-size: 10px;
+    margin: 22px 0 15px;
+}
+
+.security-title {
+    margin-top: 24px;
+}
+
+/* Labels */
+label {
+    display: block;
+    color: #e5e5e5;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* Text fields and dropdown */
+input,
+select {
+    display: block;
+    width: 100%;
+    height: 43px;
+    background: #0d0d0d;
+    border: 1px solid #353535;
+    border-radius: 5px;
+    padding: 0 12px;
+    color: #f5f5f5;
+    font-family: inherit;
+    font-size: 12px;
+    margin-bottom: 17px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input::placeholder {
+    color: #777;
+}
+
+input:focus,
+select:focus {
+    border-color: #c8f500;
+    box-shadow: 0 0 0 2px rgba(200, 245, 0, 0.10);
+}
+
+select {
+    color: #c4c4c4;
+    cursor: pointer;
+}
+
+select option {
+    background: #171717;
+    color: #f5f5f5;
+}
+
+/* Password visibility control */
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 45px;
+}
+
+.password-box button {
+    position: absolute;
+    right: 11px;
+    top: 9px;
+    background: transparent;
+    border: 0;
+    color: #a8a8a8;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.password-box button:hover {
+    color: #c8f500;
+}
+
+/* Password hint */
+.hint {
+    color: #858585;
+    font-size: 11px;
+    margin-top: -9px;
+    margin-bottom: 18px;
+}
+
+/* Terms and policy text */
+.terms {
+    color: #999;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 8px 0 18px;
+}
+
+.terms a,
+.login-link a {
+    color: #c8f500;
+    text-decoration: none;
+}
+
+.terms a:hover,
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* Lime signup button */
+.signup-btn {
+    width: 100%;
+    min-height: 43px;
+    background: #c8f500;
+    border: 1px solid #c8f500;
+    border-radius: 5px;
+    color: #111;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.signup-btn span {
+    font-size: 19px;
+}
+
+.signup-btn:hover {
+    background: #b5df00;
+    border-color: #b5df00;
+}
+
+.signup-btn:active {
+    transform: scale(0.99);
+}
+
+/* Login link */
+.login-link {
+    text-align: center;
+    margin-top: 19px;
+    color: #999;
+    font-size: 11px;
+}
+
+.login-link a {
+    margin-left: 3px;
+}
+
+/* Mobile layout */
+@media (max-width: 500px) {
+    body {
+        align-items: flex-start;
+        padding: 20px 12px;
+    }
+
+    .signup-container {
+        max-width: 455px;
+        padding: 27px 21px;
+    }
+
+    .intro h1 {
+        font-size: 26px;
+    }
+
+    .description {
+        font-size: 11px;
+    }
+}
