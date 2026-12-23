@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threaded Stories - Admin Console</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          <h1>THREADED STORIES</h1>
+          <small>ADMIN CONSOLE • BDT ৳</small>
+        </div>
+      </div>
+      <button class="nav-btn active" data-module="sales">📊 1. Sales Reports</button>
+      <button class="nav-btn" data-module="orders">🛍️ 2. Orders (<span id="orderCount">6</span>)</button>
+      <button class="nav-btn" data-module="stock">📦 3. Suppliers &amp; Stock</button>
+      <button class="nav-btn" data-module="reviews">⭐ 4. Customer Reviews</button>
+      <button class="nav-btn" data-module="profiles">👥 5. User Profiles</button>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- MODULE 1: SALES -->
+      <section class="module show" id="sales">
+        <h2 class="title">MODULE 01 • SALES REPORTS &amp; REVENUE (BDT ৳)</h2>
+
+        <div class="stats">
+          <div class="stat"><span>TOTAL REVENUE (MONTH)</span><strong class="green" id="totalRevenue"></strong></div>
+          <div class="stat"><span>COMPLETED ORDERS</span><strong id="completedOrders"></strong></div>
+          <div class="stat"><span>CUSTOM NAME/NO PRINTS</span><strong class="red" id="customPrints"></strong></div>
+          <div class="stat"><span>AVG ORDER VALUE</span><strong class="yellow" id="avgOrder"></strong></div>
+        </div>
+
+        <div class="panels">
+          <div class="panel">
+            <h3>REVENUE BY JERSEY CATEGORY</h3>
+            <div id="categoryList"></div>
+          </div>
+          <div class="panel">
+            <h3>BD PAYMENT CHANNELS</h3>
+            <div id="paymentList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 2: ORDERS -->
+      <section class="module" id="orders">
+        <h2 class="title">MODULE 02 • ORDERS</h2>
+        <div class="panel">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Item</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="orderBody"></tbody>
+          </table>
+          <p class="hint">Status-e click korle Pending ↔ Delivered hobe.</p>
+        </div>
+      </section>
+
+      <!-- MODULE 3: STOCK -->
+      <section class="module" id="stock">
+        <h2 class="title">MODULE 03 • SUPPLIERS &amp; STOCK</h2>
+        <div class="panel"><div id="stockList"></div></div>
+      </section>
+
+      <!-- MODULE 4: REVIEWS -->
+      <section class="module" id="reviews">
+        <h2 class="title">MODULE 04 • CUSTOMER REVIEWS</h2>
+        <div class="panel">
+          <div class="filters" id="starFilters"></div>
+          <div id="reviewList"></div>
+        </div>
+      </section>
+
+      <!-- MODULE 5: PROFILES (FORM VALIDATION) -->
+      <section class="module" id="profiles">
+        <h2 class="title">MODULE 05 • USER PROFILES</h2>
+        <div class="panels">
+          <div class="panel">
+            <h3>ADD NEW USER</h3>
+            <form name="userForm" onsubmit="return validateForm()" novalidate>
+              <label>Full Name</label>
+              <input type="text" id="uname" placeholder="John Doe">
+              <span class="err" id="e1"></span>
+
+              <label>Email</label>
+              <input type="text" id="email" placeholder="john@example.com">
+              <span class="err" id="e2"></span>
+
+              <label>Phone (BD, 11 digits)</label>
+              <input type="text" id="phone" placeholder="01XXXXXXXXX">
+              <span class="err" id="e3"></span>
+
+              <label>Age</label>
+              <input type="number" id="age">
+              <span class="err" id="e4"></span>
+
+              <label>Password (min 8)</label>
+              <input type="password" id="pass">
+              <span class="err" id="e5"></span>
+
+              <label>Confirm Password</label>
+              <input type="password" id="cpass">
+              <span class="err" id="e6"></span>
+
+              <label class="check"><input type="checkbox" id="terms"> I accept the terms</label>
+              <span class="err" id="e7"></span>
+
+              <button type="submit" class="primary">Register User</button>
+              <p id="formMsg"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>REGISTERED USERS</h3>
+            <ul id="userList"></ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

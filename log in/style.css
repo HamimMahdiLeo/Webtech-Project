@@ -1,0 +1,279 @@
+*{
+margin: 0;
+padding: 0;
+box-sizing:border-box;
+}
+body {
+font-family: "Inter", "Segoe UI", Arial, sans-serif;
+background: #0b0b0b;
+color: #ffffff;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 20px;
+}
+
+.login-container {
+width: 100%;
+max-width: 460px;
+background: #171717;
+border: 1px solid #333333;
+border-radius: 14px;
+padding: 28px 26px;
+}
+
+.header {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 20px;
+}
+
+.logo {
+width: 42px;
+height: 42px;
+background: #0b0b0b;
+border: 1px solid #333333;
+border-radius: 10px;
+display: flex;
+justify-content: center;
+align-items: center;
+font-size: 22px;
+color: #c6ff00;
+}
+
+.brand h3 {
+font-size: 15px;
+font-weight: 800;
+letter-spacing: 2px;
+}
+
+.brand p {
+color: #888888;
+font-size: 11px;
+letter-spacing: 2.5px;
+margin-top: 3px;
+}
+
+hr {
+border: none;
+border-top: 1px solid #262626;
+margin-bottom: 22px;
+}
+
+.welcome {
+margin-bottom: 22px;
+}
+
+.welcome h4 {
+color: #c6ff00;
+font-size: 11px;
+letter-spacing: 2px;
+margin-bottom: 8px;
+}
+
+.welcome h1 {
+font-size: 26px;
+font-weight: 800;
+margin-bottom: 8px;
+}
+
+.welcome p {
+color: #aaaaaa;
+font-size: 13px;
+line-height: 1.5;
+}
+
+.form-group {
+margin-top: 16px;
+}
+
+form > label,
+.form-group > label {
+display: block;
+font-size: 12px;
+font-weight: 500;
+color: #aaaaaa;
+margin-bottom: 6px;
+}
+
+.role-selector {
+display: flex;
+align-items: center;
+background: #0b0b0b;
+border: 1px solid #333333;
+border-radius: 10px;
+padding: 4px;
+gap: 4px;
+}
+
+.role {
+flex: 1;
+padding: 10px 6px;
+border: none;
+border-radius: 7px;
+background: transparent;
+color: #aaaaaa;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+transition: 0.2s;
+}
+
+.role:hover {
+color: #ffffff;
+}
+
+.role.active {
+background: #c6ff00;
+color: #0b0b0b;
+}
+
+.form-group input {
+width: 100%;
+height: 44px;
+padding: 0 12px;
+background: #0b0b0b;
+border: 1px solid #333333;
+border-radius: 8px;
+color: #ffffff;
+font-size: 14px;
+font-family: inherit;
+outline: none;
+}
+
+.form-group input:focus {
+border-color: #c6ff00;
+}
+
+.form-group input::placeholder {
+color: #666666;
+}
+
+.password-box {
+position: relative;
+}
+
+.password-box input {
+padding-right: 44px;
+}
+
+.password-box button {
+position: absolute;
+right: 12px;
+top: 50%;
+transform: translateY(-50%);
+background: none;
+border: none;
+color: #aaaaaa;
+font-size: 16px;
+cursor: pointer;
+}
+
+.password-box button:hover {
+color: #c6ff00;
+}
+
+.options {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin: 16px 0 22px;
+}
+
+.remember {
+display: flex;
+align-items: center;
+gap: 8px;
+color: #aaaaaa;
+font-size: 13px;
+cursor: pointer;
+}
+
+.remember input {
+width: 16px;
+height: 16px;
+accent-color: #c6ff00;
+}
+
+.options a {
+color: #ffffff;
+text-decoration: none;
+font-size: 13px;
+}
+
+.login-btn {
+width: 100%;
+height: 46px;
+background: #c6ff00;
+border: none;
+border-radius: 8px;
+color: #0b0b0b;
+font-size: 14px;
+font-weight: 800;
+letter-spacing: 1px;
+cursor: pointer;
+transition: 0.2s;
+}
+
+.login-btn span {
+margin-left: 8px;
+font-size: 16px;
+}
+
+.login-btn:hover {
+background: #a9dc00;
+}
+
+.create-account {
+text-align: center;
+color: #aaaaaa;
+font-size: 13px;
+margin: 18px 0 22px;
+}
+
+.create-account a {
+color: #c6ff00;
+text-decoration: none;
+font-weight: 600;
+}
+
+.create-account a:hover,
+.options a:hover {
+text-decoration: underline;
+}
+
+footer {
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 8px;
+color: #888888;
+font-size: 12px;
+}
+
+footer span {
+font-size: 15px;
+color: #c6ff00;
+}
+
+@media (max-width: 600px) {
+body {
+padding: 14px;
+}
+
+.login-container {
+    padding: 22px 18px;
+    border-radius: 12px;
+}
+
+.welcome h1 {
+    font-size: 22px;
+}
+
+.role {
+    font-size: 11px;
+    padding: 9px 4px;
+}
+}

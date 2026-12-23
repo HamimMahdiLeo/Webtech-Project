@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threaded Stories - Rider Workspace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">▤</div>
+      <h1>THREADED<br>STORIES</h1>
+    </div>
+    <p class="label">RIDER WORKSPACE</p>
+    <button class="nav-btn active" data-page="queue">📦 Delivery Queue <span class="count" id="navCount">3</span></button>
+    <button class="nav-btn" data-page="earnings">🧾 Earnings &amp; History Log</button>
+    <button class="nav-btn" data-page="profile">👤 Rider Profile</button>
+
+    <div class="shift">
+      <p class="green small">● SHIFT IN PROGRESS</p>
+      <h3>Dhaka North</h3>
+      <p class="muted small">09:00–18:00 • BDT (UTC+6)</p>
+      <div class="row small"><span class="muted">Delivered today</span><strong id="shiftText">5 / 8 kits</strong></div>
+      <div class="track"><div class="fill" id="shiftBar"></div></div>
+    </div>
+
+    <div class="side-bottom">
+      <p>🎧 Dispatch support</p>
+      <p class="muted small">Sample operations • Bangladesh</p>
+      <div class="rider-mini">
+        <div class="avatar">AH</div>
+        <div><strong>Arif Hasan</strong><br><small class="muted">TS-RD-0248 • Dhaka</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="crumb">Rider Portal &nbsp;›&nbsp; <span id="crumbPage">Delivery Queue</span></div>
+      <div class="top-right">
+        <span>Mon, 02 Nov 2026</span>
+        <span id="dutyTop" class="green">● On duty</span>
+        <span>🔔</span>
+        <div class="avatar">AH</div>
+      </div>
+    </header>
+
+    <main class="page-area">
+
+      <section class="page show" id="queue">
+        <div class="head">
+          <div><h2>Delivery Queue</h2><p class="muted" id="queueSub"></p></div>
+          <span class="pill">LIVE OPERATIONS</span>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="pending">Pending drops <b id="pendCount">3</b></button>
+          <button class="tab" data-tab="done">Completed today <b id="doneCount">5</b></button>
+          <span class="muted small right">Delivery window · Earliest first</span>
+        </div>
+        <div id="queueList"></div>
+        <p class="muted small foot">🛡 Confirm only after handover. Never collect cash for a bKash-paid order.</p>
+      </section>
+
+      <section class="page" id="earnings">
+        <div class="head">
+          <div><h2>Earnings &amp; History Log</h2><p class="muted">Every completed handover, rated and reconciled. All amounts in BDT.</p></div>
+          <span class="pill">DAILY LEDGER</span>
+        </div>
+        <div class="stats">
+          <div class="card"><p>Today's Rider Commission</p><strong class="big green" id="stCommission"></strong><small class="muted" id="stCommissionSub"></small></div>
+          <div class="card"><p>Completed Kits</p><strong class="big" id="stKits"></strong><small class="muted" id="stKitsSub"></small></div>
+          <div class="card"><p>COD Collected</p><strong class="big" id="stCod"></strong><small class="muted" id="stCodSub"></small></div>
+        </div>
+        <div class="toolbar">
+          <span class="chip"><b>Today · 02 Nov 2026</b></span>
+          <span class="chip muted" id="deliveredChip"></span>
+          <button class="btn right" id="exportBtn">⬇ Export log</button>
+        </div>
+        <div class="table-box">
+          <table>
+            <thead><tr><th>ORDER / CUSTOMER</th><th>DROP-OFF TIME</th><th>PAYMENT / CASH</th><th>RATING</th><th class="r">COMMISSION</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+          <div class="table-foot"><span class="muted small">Showing all deliveries · Latest drop first</span><span>Total commission <b class="green" id="footTotal"></b></span></div>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h3>🏛 Cash handover summary</h3>
+            <p class="muted small" id="cashFormula"></p>
+            <div class="row small"><span class="muted">Return to dispatch at end of shift</span>
+              <button class="status amber" id="handoverBtn">Handover pending</button></div>
+          </div>
+          <div class="card">
+            <h3 class="green">👛 Your commission, kept separate</h3>
+            <p class="muted small" id="payoutLine"></p>
+            <div class="row small"><span class="muted">Daily settlement after cash verification</span>
+              <span class="status green-bg">Accrued today</span></div>
+          </div>
+        </div>
+        <p class="muted small foot">ⓘ bKash-paid orders are excluded from COD collected. Customer payments are not rider earnings.</p>
+      </section>
+
+      <section class="page" id="profile">
+        <div class="head">
+          <div><h2>Rider Profile</h2><p class="muted">Your rider credentials, delivery coverage and payout preferences.</p></div>
+          <span class="pill">RIDER ACCOUNT</span>
+        </div>
+        <div class="profile-grid">
+          <div>
+            <div class="card id-card">
+              <p class="label">OFFICIAL RIDER ID</p>
+              <div class="avatar big-av">AH</div>
+              <h2>Arif Hasan</h2>
+              <p class="muted">TS-RD-0248</p>
+              <span class="status green-bg">Verified delivery partner</span>
+              <div class="split">
+                <div><strong class="big2">4.9 <span class="gold">★</span></strong><small class="muted">Customer rating</small></div>
+                <div><strong class="big2" id="kitsTotal">342</strong><small class="muted">Kits Delivered</small></div>
+              </div>
+              <div class="row small"><span class="muted">Delivery partner since</span><span>18 Jan 2025</span></div>
+            </div>
+            <div class="card">
+              <div class="row"><div><h3>On-Duty</h3><p class="green small" id="dutyText">Accepting delivery assignments</p></div>
+                <label class="switch"><input type="checkbox" id="dutyToggle" checked><span class="slider"></span></label></div>
+              <span class="err" id="dutyErr"></span>
+              <p class="muted small">Current shift: 09:00–18:00 BDT. Finish all assigned drops before going off duty.</p>
+            </div>
+            <div class="card outline">
+              <h3>Need to update your details?</h3>
+              <p class="muted small">Contact dispatch to change your vehicle, coverage or payout account securely.</p>
+              <button class="btn" id="contactBtn">🎧 Contact dispatch</button>
+              <p class="ok" id="contactOk"></p>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="row"><h3>Personal &amp; contact details</h3><span class="status green-bg">Verified</span></div>
+              <div class="info-grid">
+                <div><small class="muted">Full name</small><p>Arif Hasan</p></div>
+                <div><small class="muted">Mobile number</small><p>01900-004821</p><small class="muted">Sample contact · Not a live rider</small></div>
+                <div><small class="muted">Operating city</small><p>Dhaka, Bangladesh</p></div>
+                <div><small class="muted">Dispatch hub</small><p>Banani · Dhaka North</p></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>🏍 Delivery zones &amp; vehicle</h3>
+              <small class="muted">Assigned Dhaka delivery zones</small>
+              <div class="tags"><span>Banani</span><span>Gulshan 1 &amp; 2</span><span>Mohakhali DOHS</span></div>
+              <div class="info-grid">
+                <div><small class="muted">Motorcycle</small><p>Bajaj Discover 125</p><small class="muted">Black · 2022</small></div>
+                <div><small class="muted">Registration plate</small><p>Dhaka Metro-LA 45-6721</p><small class="muted">Fictional sample registration</small></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row"><h3>bKash payout account</h3><span class="status green-bg">Linked &amp; verified</span></div>
+              <div class="info-grid">
+                <div><small class="muted">Payout number</small><p>019•• ••4821</p><small class="muted">Masked for your security</small></div>
+                <div><small class="muted">Account holder</small><p>Arif Hasan</p><small class="muted">Personal bKash account</small></div>
+              </div>
+              <div class="notice">🔒 Commission settles after daily cash verification. Dispatch will never ask for your bKash PIN or OTP.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="deliverOverlay">
+  <form class="dialog" id="deliverForm" onsubmit="return validateDelivery()" novalidate>
+    <button type="button" class="close" data-close="deliverOverlay">×</button>
+    <h3>Confirm delivery</h3>
+    <p class="muted small" id="deliverInfo"></p>
+    <div id="cashBox">
+      <label>Cash collected (৳)</label>
+      <input type="number" id="cashInput" placeholder="e.g. 1240">
+      <span class="err" id="dErr1"></span>
+    </div>
+    <label>Customer handover code (4 digits)</label>
+    <input type="text" id="codeInput" maxlength="4" placeholder="1234">
+    <span class="err" id="dErr2"></span>
+    <label class="check"><input type="checkbox" id="handedBox"> I handed the kit to the customer</label>
+    <span class="err" id="dErr3"></span>
+    <button type="submit" class="btn green-btn full">Confirm &amp; Mark Delivered</button>
+  </form>
+</div>
+
+<div class="overlay" id="contactOverlay">
+  <form class="dialog" id="contactForm" onsubmit="return validateContact()" novalidate>
+    <button type="button" class="close" data-close="contactOverlay">×</button>
+    <h3>Contact dispatch</h3>
+    <label>What do you want to change?</label>
+    <select id="reason">
+      <option value="">-- select --</option>
+      <option>Vehicle details</option>
+      <option>Delivery zones</option>
+      <option>Payout account</option>
+    </select>
+    <span class="err" id="cErr1"></span>
+    <label>Callback number (BD, 11 digits)</label>
+    <input type="text" id="cbPhone" placeholder="01XXXXXXXXX">
+    <span class="err" id="cErr2"></span>
+    <label>Message (min 10 characters)</label>
+    <textarea id="cbMsg" rows="3"></textarea>
+    <span class="err" id="cErr3"></span>
+    <button type="submit" class="btn green-btn full">Send request</button>
+  </form>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
