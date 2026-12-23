@@ -1,7 +1,7 @@
 <?php
 session_start();
-require_once __DIR__ . "/config.php";
-/** @var mysqli $conn */
+require_once "config.php";
+
 
 if (!isset($_SESSION["role"]) || $_SESSION["role"] !== "delivery_man" || !isset($_SESSION["dm_id"])) {
     header("Location: ../../Rafi/signin.php");
